@@ -34,7 +34,7 @@ function positionCharacter(){
  const scale=root.getBoundingClientRect().width/390||1;
  const bounds=root.getBoundingClientRect(),row=anchor.getBoundingClientRect(),viewport=chat.getBoundingClientRect();
  const actualY=(row.top-bounds.top)/scale;
- // Follow the actual bubble, but use a damped frame-rate-independent pose.
+ // Follow the actual bubble without delay; float is a separate offset.
  // The viewport fade threshold triggers a one-way relocation; keyboard changes
  // do not toggle the actor back and forth.
  const fadeBoundary=(viewport.top-bounds.top)/scale+52;
@@ -61,10 +61,9 @@ function updateChatLayout(){
  root.classList.toggle("is-character-peek",content+76.4>514.8);
  positionCharacter();syncChatMask();
 }
-let actorInitialized=false,lastVisualTime=0;
+let actorInitialized=false;
 function trackReadyVisual(now){
  if(state.phase==="departure"){visualFrame=null;return}
- const dt=lastVisualTime?Math.min(50,Math.max(0,now-lastVisualTime)):16.67;lastVisualTime=now;
  const motion=$("ready-motion");
  const transform=getComputedStyle(motion).transform;
  const x=transform&&transform!=="none"?new DOMMatrixReadOnly(transform).m41:0;
@@ -74,6 +73,7 @@ function trackReadyVisual(now){
  glow.style.setProperty("--ready-light",String(light));
  glow.style.setProperty("--glow-x",(20.8+x+69.16)+"px");
  glow.style.setProperty("--glow-y",($("ready-area").offsetTop+22.88)+"px");
+ if(actorMode==="greeting")positionCharacter();
  if(actorPose&&actorGoal&&!actor.hidden){
   if(reduceMotion.matches){actorPose={...actorGoal};actorMove=null}
   else if(actorMove){
@@ -83,7 +83,7 @@ function trackReadyVisual(now){
    actorPose={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-18*Math.sin(Math.PI*e),angle:a.angle+(b.angle-a.angle)*e,flip:a.flip+(b.flip-a.flip)*e,size:a.size+(b.size-a.size)*e};
    if(t>=1){actorMove=null;actorPose={...actorGoal}}
   }else{
-   for(const k of ["x","y","angle","flip","size"])actorPose[k]+=(actorGoal[k]-actorPose[k])*(1-Math.exp(-dt/85));
+   actorPose={...actorGoal};
   }
   const float=reduceMotion.matches||actorMode==="ending"?0:Math.sin(now/760)*1.8;
   actor.style.transform=`translate3d(${actorPose.x-47.705}px,${actorPose.y-92.15+float}px,0) rotate(${actorPose.angle}deg) scale(${actorPose.size}) rotateY(${(1-actorPose.flip)*90}deg)`;
