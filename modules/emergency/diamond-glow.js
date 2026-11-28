@@ -65,7 +65,7 @@ export function drawDiamond(ctx,cx,cy,rx,ry,opacity=1){
  ctx.restore();
 }
 export function playDiamond(canvas,buttonX,buttonY,done){
- const ctx=canvas.getContext("2d");canvas.hidden=false;
+ const pixelScale=Math.max(1,Math.min(4,Math.max(window.devicePixelRatio||1,canvas.getBoundingClientRect().width/W,window.parent!==window?1299/390:1)));canvas.width=Math.ceil(W*pixelScale);canvas.height=Math.ceil(H*pixelScale);const ctx=canvas.getContext("2d");ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);canvas.hidden=false;
  const blend=Math.min(1,Math.max(0,(buttonX-195)/(300.04-195)));
  const frames=middle.map((a,i)=>{
   const b=right[i];
