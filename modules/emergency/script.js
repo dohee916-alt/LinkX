@@ -17,7 +17,7 @@ function home(){stopDemo();clearTimeout(finalTimer);clearTimeout(finishDeadline)
 // Single permanent actor, interpolated in root coordinates on every animation frame.
 const actor=$("chat-character"),glow=$("ready-glow");
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
-let actorPose=null,actorGoal=null,actorMove=null,visualFrame=null,actorMode="";
+let actorPose=null,actorGoal=null,actorMove=null,visualFrame=null,actorMode="",peekLatched=false;
 function syncChatMask(){
  syncScrollEdges(chat);
  const first=list.firstElementChild,last=list.lastElementChild;
@@ -29,16 +29,22 @@ function positionCharacter(){
  if(state.phase==="departure"){actor.hidden=true;return}
  const anchor=list.querySelector("[data-character-anchor]");
  if(!anchor){actor.hidden=true;return}
- const mode=state.timedOut?"ending":root.classList.contains("is-character-peek")?"peek":"greeting";
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
  const extra=parseFloat(getComputedStyle(root).getPropertyValue("--composer-extra"))||0;
  const scale=root.getBoundingClientRect().width/390||1;
- const bounds=root.getBoundingClientRect(),row=anchor.getBoundingClientRect();
- // Actor must not be cropped at the chat scroll edge: use screen coordinates.
- let x=24.8,y=Math.max(98,(row.top-bounds.top)/scale-137.7),angle=0;
- if(mode==="peek"){x=322;y=102;angle=-22}
- if(mode==="ending"){x=261.395;y=617.15-inset-extra;angle=36.5657}
- const goal={x,y,angle};
+ const bounds=root.getBoundingClientRect(),row=anchor.getBoundingClientRect(),viewport=chat.getBoundingClientRect();
+ const actualY=(row.top-bounds.top)/scale;
+ // Follow the actual bubble, but use a damped frame-rate-independent pose.
+ // The viewport fade threshold triggers a one-way relocation; keyboard changes
+ // do not toggle the actor back and forth.
+ const fadeBoundary=(viewport.top-bounds.top)/scale+52;
+ const actorTop=actualY-93.86;
+ if(actorTop<=fadeBoundary&&state.messages.length>1)peekLatched=true;
+ const mode=state.timedOut?"ending":peekLatched?"peek":"greeting";
+ let x=97.07,y=actualY-3.72,angle=-52.2039,flip=-1,size=.957;
+ if(mode==="peek"){x=369.705;y=194.15;angle=-22;flip=1;size=1}
+ if(mode==="ending"){x=309.1;y=709.3-inset-extra;angle=36.5657;flip=1;size=1}
+ const goal={x,y,angle,flip,size};
  if(!actorPose){actorPose={...goal};actorGoal={...goal};actorMode=mode}
  else if(mode!==actorMode){
   actorMove={from:{...actorPose},to:{...goal},start:performance.now(),duration:mode==="ending"?1250:1000};
@@ -55,9 +61,10 @@ function updateChatLayout(){
  root.classList.toggle("is-character-peek",content+76.4>514.8);
  positionCharacter();syncChatMask();
 }
-let actorInitialized=false;
+let actorInitialized=false,lastVisualTime=0;
 function trackReadyVisual(now){
  if(state.phase==="departure"){visualFrame=null;return}
+ const dt=lastVisualTime?Math.min(50,Math.max(0,now-lastVisualTime)):16.67;lastVisualTime=now;
  const motion=$("ready-motion");
  const transform=getComputedStyle(motion).transform;
  const x=transform&&transform!=="none"?new DOMMatrixReadOnly(transform).m41:0;
@@ -73,13 +80,13 @@ function trackReadyVisual(now){
    const t=Math.max(0,Math.min(1,(now-actorMove.start)/actorMove.duration)),e=t*t*(3-2*t);
    const a=actorMove.from,b=actorGoal;
    // Arc through the space behind the conversation, never a hard jump.
-   actorPose={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-34*Math.sin(Math.PI*e),angle:a.angle+(b.angle-a.angle)*e};
+   actorPose={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-18*Math.sin(Math.PI*e),angle:a.angle+(b.angle-a.angle)*e,flip:a.flip+(b.flip-a.flip)*e,size:a.size+(b.size-a.size)*e};
    if(t>=1){actorMove=null;actorPose={...actorGoal}}
   }else{
-   for(const k of ["x","y","angle"])actorPose[k]+=(actorGoal[k]-actorPose[k])*.18;
+   for(const k of ["x","y","angle","flip","size"])actorPose[k]+=(actorGoal[k]-actorPose[k])*(1-Math.exp(-dt/85));
   }
   const float=reduceMotion.matches||actorMode==="ending"?0:Math.sin(now/760)*1.8;
-  actor.style.transform=`translate3d(${actorPose.x}px,${actorPose.y+float}px,0) rotate(${actorPose.angle}deg)`;
+  actor.style.transform=`translate3d(${actorPose.x-47.705}px,${actorPose.y-92.15+float}px,0) rotate(${actorPose.angle}deg) scale(${actorPose.size}) rotateY(${(1-actorPose.flip)*90}deg)`;
   actorInitialized=true;
  }
  visualFrame=requestAnimationFrame(trackReadyVisual);
