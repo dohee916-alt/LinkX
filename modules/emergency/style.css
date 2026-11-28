@@ -256,7 +256,7 @@
 .lx-emergency #chat-character[data-mode="greeting"] img,.lx-emergency #chat-character[data-mode="peek"] img{animation:lx-actor-float 4.8s ease-in-out infinite}
 @keyframes lx-actor-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .lx-emergency .lx-nav{z-index:3}
-.lx-emergency .lx-chat{top:97.76px;height:calc(587.6px - var(--composer-extra,0px) - var(--keyboard-offset,0px));z-index:1;overflow-anchor:none}
+.lx-emergency .lx-chat,.lx-emergency.is-long-chat .lx-chat{top:97.76px;height:calc(587.6px - var(--composer-extra,0px) - var(--keyboard-offset,0px));z-index:1;overflow-anchor:none}
 .lx-emergency .lx-messages,.lx-emergency.is-long-chat .lx-messages{padding-top:0}
 .lx-emergency .lx-ready-area{z-index:2}
 .lx-emergency .lx-composer{z-index:3}
