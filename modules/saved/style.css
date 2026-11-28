@@ -3,8 +3,6 @@
 /* Exact source frame geometry, component text and state layers. */
 .saved-frame h1{font-size:16px;line-height:24px;color:#f8f3e6}
 
-.saved-tabs{background:url("../../assets/saved/gloss.svg") center/340px 40px no-repeat}
-.saved-frame[data-tab=saved][data-empty=true] .saved-tabs{background-image:url("../../assets/saved/emptyGloss.svg")}
 .saved-tabs button{color:#f8f3e6}
 .saved-tabs #emergency-tab[aria-selected=true]{background:linear-gradient(180deg,rgba(248,243,230,.3),transparent 60%),linear-gradient(90deg,#2a60c5,#2f2bc8);box-shadow:inset 0 0 4px #f8f3e6}
 .saved-tabs #saved-tab[aria-selected=true]{box-shadow:inset 0 0 4px #f8f3e6}
@@ -15,8 +13,8 @@
 .saved-frame[data-sort=old] #sort{left:279px;width:67px}
 .saved-frame[data-sort=old] #sort img{left:46px;top:3.5px}
 .saved-tools .up-arrow{display:none;position:absolute;left:39px;top:1px;width:18px;height:22px;font:500 18px/22px "IBM Plex Sans KR",sans-serif}
-.saved-tools #sort[aria-expanded=true] img{display:none}
-.saved-tools #sort[aria-expanded=true] .up-arrow{display:block}
+.saved-tools #sort[aria-expanded=true] img{display:block;transform:rotate(180deg)}
+.saved-tools #sort[aria-expanded=true] .up-arrow{display:none}
 .saved-row{border-bottom:1px solid rgba(103,112,131,.45);height:72px;margin-bottom:2px}
 .saved-row.emergency{height:77px;margin-bottom:-3px}
 .saved-row.emergency:last-child{margin-bottom:0}
@@ -58,7 +56,9 @@
 .saved-frame .saved-tabs #emergency-tab[aria-selected=true]{background:linear-gradient(180deg,rgba(248,243,230,.3),transparent 38.3%),linear-gradient(90deg,#2a60c5,#2f2bc8);box-shadow:inset 0 0 2px #f8f3e6}
 .saved-frame .saved-tabs #saved-tab[aria-selected=true]{background:linear-gradient(90deg,#9180c3,#352897);box-shadow:inset 0 0 2px #f8f3e6}
 .saved-frame .saved-menu button{background:none}
-.saved-frame .saved-menu button.is-pressed,.saved-frame .saved-menu button:active{background:url("../../assets/saved/menuShade.svg") center/146px 41px no-repeat}
+.saved-frame .saved-menu button.is-pressed,.saved-frame .saved-menu button:active{background:none}
+.saved-frame .saved-menu button.is-pressed::before,.saved-frame .saved-menu button:active::before{content:"";position:absolute;inset:0;border-radius:14px;background:rgba(92,49,138,.2);filter:blur(2px);pointer-events:none}
+.saved-frame .saved-menu button span,.saved-frame .saved-menu button img{z-index:1}
 
 /* Shared header: fixed across tabs, sort menu and empty states. */
 
