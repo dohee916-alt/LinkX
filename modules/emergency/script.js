@@ -17,7 +17,7 @@ function home(){stopDemo();clearTimeout(finalTimer);clearTimeout(finishDeadline)
 // Single permanent actor, interpolated in root coordinates on every animation frame.
 const actor=$("chat-character"),glow=$("ready-glow");
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
-let actorPose=null,actorGoal=null,actorMove=null,visualFrame=null,actorMode="",lastAnchorY=null,lastKeyboardShift=null,peekLatched=false;
+let actorPose=null,actorGoal=null,actorMove=null,visualFrame=null,actorMode="",peekLatched=false;
 function syncChatMask(){
  syncScrollEdges(chat);
  const first=list.firstElementChild,last=list.lastElementChild;
@@ -33,18 +33,14 @@ function positionCharacter(){
  const extra=parseFloat(getComputedStyle(root).getPropertyValue("--composer-extra"))||0;
  const scale=root.getBoundingClientRect().width/390||1;
  const bounds=root.getBoundingClientRect(),row=anchor.getBoundingClientRect(),viewport=chat.getBoundingClientRect();
- const actualY=(row.top-bounds.top)/scale, keyboardShift=inset+extra;
- // Neutralize composer-only movement; keep the first message as the natural anchor.
- const neutralY=actualY+keyboardShift;
- if(lastAnchorY===null)lastAnchorY=neutralY;
- if(lastKeyboardShift===null||Math.abs(keyboardShift-lastKeyboardShift)<.5)lastAnchorY=neutralY;
- lastKeyboardShift=keyboardShift;
- // Start relocation as soon as the rotated actor enters the upper fade zone.
+ const actualY=(row.top-bounds.top)/scale;
+ // Follow the actual bubble, but use a damped frame-rate-independent pose.
+ // The viewport fade threshold triggers a one-way relocation; keyboard changes
+ // do not toggle the actor back and forth.
  const fadeBoundary=(viewport.top-bounds.top)/scale+52;
  const actorTop=actualY-93.86;
  if(actorTop<=fadeBoundary&&state.messages.length>1)peekLatched=true;
  const mode=state.timedOut?"ending":peekLatched?"peek":"greeting";
- // Position is expressed at the actor center; Figma greeting uses a reflected image.
  let x=97.07,y=actualY-3.72,angle=-52.2039,flip=-1,size=.957;
  if(mode==="peek"){x=369.705;y=194.15;angle=-22;flip=1;size=1}
  if(mode==="ending"){x=309.1;y=709.3-inset-extra;angle=36.5657;flip=1;size=1}
