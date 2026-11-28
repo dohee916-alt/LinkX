@@ -137,10 +137,11 @@
 .lx-emergency.is-desktop-keyboard #preview-keyboard{display:block}
 .lx-emergency-page{height:var(--layout-height,100dvh)}
 
-.lx-emergency .lx-chat{mask-image:none!important;-webkit-mask-image:none!important}
-.lx-emergency .lx-chat[data-has-above="true"]{mask-image:linear-gradient(180deg,transparent,#000 8%,#000 100%)!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 100%)!important}
-.lx-emergency .lx-chat[data-has-below="true"]{mask-image:linear-gradient(180deg,#000 0%,#000 92%,transparent)!important;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 92%,transparent)!important}
-.lx-emergency .lx-chat[data-has-above="true"][data-has-below="true"]{mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)!important}
+/* Stable viewport mask: feather only the edges where messages continue. */
+.lx-emergency .lx-chat{--fade-top:0px;--fade-bottom:0px;mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade-top),#000 calc(100% - var(--fade-bottom)),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade-top),#000 calc(100% - var(--fade-bottom)),transparent 100%);mask-size:100% 100%;mask-repeat:no-repeat}
+.lx-emergency .lx-chat[data-has-above="true"]{--fade-top:48px}
+.lx-emergency .lx-chat[data-has-below="true"]{--fade-bottom:48px}
+
 
 .lx-emergency #returned .lx-vector-label{left:50%;transform:translateX(-50%);width:74.11px;height:18.63px;top:16.57px}
 
@@ -169,19 +170,6 @@
 .lx-emergency .lx-loading i:nth-child(3){background:#bab2ff}
 .lx-emergency .lx-loading i:nth-child(4){background:#565bae}
 
-/* One character stays alive across all chat layouts. Movement and floating are separated. */
-.lx-emergency #chat-character{position:absolute;left:0;top:0;width:137px;height:123px;z-index:0;pointer-events:none;transform-origin:50% 50%;transition:transform 960ms cubic-bezier(.22,.72,.25,1);will-change:transform}
-.lx-emergency #chat-character[hidden]{display:none!important}
-.lx-emergency #chat-character img{display:block;width:137px;height:123px;object-fit:contain;animation:lx-character-float 4.8s ease-in-out infinite;transform-origin:50% 65%}
-@keyframes lx-character-float{0%,100%{transform:translate3d(0,0,0) rotate(-.45deg)}50%{transform:translate3d(0,-3px,0) rotate(.45deg)}}
-@media(prefers-reduced-motion:reduce){.lx-emergency #chat-character{transition:none}.lx-emergency #chat-character img{animation:none}}
-
-/* Keep the peek behind the chat and clipped by the phone frame. */
-.lx-emergency #chat-character[data-mode="peek"]{transform-origin:50% 50%}
-.lx-emergency #chat-character[data-mode="peek"] img{animation:lx-character-peek 4.8s ease-in-out infinite}
-@keyframes lx-character-peek{0%,100%{transform:translate3d(0,0,0) rotate(-.35deg)}50%{transform:translate3d(2px,-2px,0) rotate(.35deg)}}
-@media(prefers-reduced-motion:reduce){.lx-emergency #chat-character[data-mode="peek"] img{animation:none}}
-
 /* Reference Roleplaying Mode: expanding echo, original gradient geometry retained. */
 .lx-departure .lx-echo{animation:none;pointer-events:none;overflow:visible}
 .lx-departure .lx-halo-ring{transform-box:view-box;transform-origin:center;animation:lx-halo-wave 2.4s cubic-bezier(.2,.8,.2,1) infinite;opacity:0}
@@ -191,22 +179,7 @@
 @keyframes lx-halo-wave{0%{transform:scale(.35);opacity:0}25%{opacity:1}100%{transform:scale(1.1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.lx-departure .lx-halo-ring{animation:none;transform:none;opacity:1}}
 
-/* Keep the character anchored without chasing keyboard/composer changes. */
-.lx-emergency #chat-character{transition:none!important;will-change:auto}
-.lx-emergency #chat-character img,.lx-emergency #chat-character[data-mode="peek"] img{animation:none!important;transform:none}
-
-/* Character and bubble now share one layout coordinate system. */
 .lx-emergency .lx-chat{left:4px;width:365.2px;padding-left:16.8px}
-.lx-emergency #chat-character{position:absolute;transition:none!important;animation:none!important;transform:none;pointer-events:none;z-index:0}
-.lx-emergency #chat-character[data-mode="greeting"]{left:-16.8px;top:-76.4px;transform:none}
-.lx-emergency [data-character-anchor]>.lx-bubble{position:relative;z-index:1}
-.lx-emergency .lx-arriving[data-character-anchor]{animation:lx-message-enter 180ms ease-out both}
-.lx-emergency .lx-arriving[data-character-anchor]>.lx-bubble{animation:none}
-.lx-emergency #chat-character[data-mode="peek"]{left:322px;top:102px;transform:rotate(-22deg)}
-.lx-emergency #chat-character[data-mode="ending"]{left:257.27px;top:calc(641.06px - var(--composer-extra,0px) - var(--keyboard-offset,0px));transform:rotate(2.566deg)}
-.lx-emergency #chat-character img{animation:none!important;transform:none!important}
-@media(prefers-reduced-motion:reduce){.lx-emergency .lx-arriving[data-character-anchor]{animation:none}}
-
 .lx-emergency #keyboard-keys button.lx-key-relabel{background:#585960;color:#fff;font:400 18px/1 -apple-system,"IBM Plex Sans KR",sans-serif;display:grid;place-items:center;padding:0;border:0}
 .lx-emergency #keyboard-keys button.lx-key-down:not(.lx-key-expanded){background:#77777F!important;color:#fff}
 .lx-emergency #keyboard-keys button.lx-key-expanded{background:transparent!important;color:transparent!important}
@@ -273,9 +246,22 @@
 }
 
 
-/* Full-body Figma actor, original 527 x 1018 PNG. Ending geometry from A1 board. */
-.lx-emergency #chat-character{width:95.41px;height:184.30px}
-.lx-emergency #chat-character img{width:100%;height:100%;object-fit:contain}
-.lx-emergency #chat-character[data-mode="greeting"]{left:4px;top:-137.7px}
-.lx-emergency #chat-character[data-mode="peek"]{left:322px;top:102px;transform:rotate(-22deg)}
-.lx-emergency #chat-character[data-mode="ending"]{left:261.395px;top:calc(617.15px - var(--composer-extra,0px) - var(--keyboard-offset,0px));transform:rotate(36.5657deg)}
+
+/* One permanent root actor; chat, controls and composer stay above it. */
+.lx-emergency{background-image:radial-gradient(ellipse 187px 156px at 195px 62px,rgba(34,43,122,.36),transparent 100%),var(--lx-gradient)}
+.lx-emergency.is-departure{background-image:linear-gradient(180deg,rgba(255,249,232,0) 0%,rgba(255,249,232,.7) 55.288%,rgba(255,249,232,.99) 87.5%),var(--lx-gradient)}
+.lx-emergency #chat-character{position:absolute;left:0;top:0;width:95.41px;height:184.30px;pointer-events:none;z-index:0;transform-origin:50% 50%;transition:transform 720ms cubic-bezier(.22,.72,.25,1),opacity 180ms ease;will-change:transform}
+.lx-emergency #chat-character img{display:block;width:100%;height:100%;object-fit:contain}
+.lx-emergency #chat-character[hidden]{display:none!important}
+.lx-emergency #chat-character[data-mode="greeting"] img,.lx-emergency #chat-character[data-mode="peek"] img{animation:lx-actor-float 4.8s ease-in-out infinite}
+@keyframes lx-actor-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.lx-emergency .lx-nav{z-index:3}
+.lx-emergency .lx-chat{top:97.76px;height:calc(587.6px - var(--composer-extra,0px) - var(--keyboard-offset,0px));z-index:1;overflow-anchor:none}
+.lx-emergency .lx-messages,.lx-emergency.is-long-chat .lx-messages{padding-top:0}
+.lx-emergency .lx-ready-area{z-index:2}
+.lx-emergency .lx-composer{z-index:3}
+.lx-emergency #ready-motion{--ready-light:0;isolation:isolate}
+.lx-emergency #ready-motion::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:310px;height:210px;transform:translate(-50%,-50%);background:radial-gradient(ellipse closest-side,rgba(255,249,232,.92),rgba(255,249,232,.40) 40%,transparent 100%);opacity:var(--ready-light);pointer-events:none}
+.lx-emergency #ready-motion .lx-ready::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,#839bd8,#f8e6d1);box-shadow:inset 0 0 7px #f8f3e6;opacity:var(--ready-light);pointer-events:none}
+.lx-emergency #ready-motion .lx-ready .lx-flame,.lx-emergency #ready-motion .lx-ready .lx-ready-label{z-index:1}
+@media(prefers-reduced-motion:reduce){.lx-emergency #chat-character{transition:none}.lx-emergency #chat-character img{animation:none!important}}
