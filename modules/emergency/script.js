@@ -41,11 +41,11 @@ function positionCharacter(){
  lastKeyboardShift=keyboardShift;
  // Start relocation as soon as the rotated actor enters the upper fade zone.
  const fadeBoundary=(viewport.top-bounds.top)/scale+52;
- const actorTop=lastAnchorY-93.86;
+ const actorTop=actualY-93.86;
  if(actorTop<=fadeBoundary&&state.messages.length>1)peekLatched=true;
  const mode=state.timedOut?"ending":peekLatched?"peek":"greeting";
  // Position is expressed at the actor center; Figma greeting uses a reflected image.
- let x=97.07,y=lastAnchorY-3.72,angle=-52.2039,flip=-1,size=.957;
+ let x=97.07,y=actualY-3.72,angle=-52.2039,flip=-1,size=.957;
  if(mode==="peek"){x=369.705;y=194.15;angle=-22;flip=1;size=1}
  if(mode==="ending"){x=309.1;y=709.3-inset-extra;angle=36.5657;flip=1;size=1}
  const goal={x,y,angle,flip,size};
@@ -65,9 +65,10 @@ function updateChatLayout(){
  root.classList.toggle("is-character-peek",content+76.4>514.8);
  positionCharacter();syncChatMask();
 }
-let actorInitialized=false;
+let actorInitialized=false,lastVisualTime=0;
 function trackReadyVisual(now){
  if(state.phase==="departure"){visualFrame=null;return}
+ const dt=lastVisualTime?Math.min(50,Math.max(0,now-lastVisualTime)):16.67;lastVisualTime=now;
  const motion=$("ready-motion");
  const transform=getComputedStyle(motion).transform;
  const x=transform&&transform!=="none"?new DOMMatrixReadOnly(transform).m41:0;
@@ -86,10 +87,10 @@ function trackReadyVisual(now){
    actorPose={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-18*Math.sin(Math.PI*e),angle:a.angle+(b.angle-a.angle)*e,flip:a.flip+(b.flip-a.flip)*e,size:a.size+(b.size-a.size)*e};
    if(t>=1){actorMove=null;actorPose={...actorGoal}}
   }else{
-   for(const k of ["x","y","angle","flip","size"])actorPose[k]+=(actorGoal[k]-actorPose[k])*.18;
+   for(const k of ["x","y","angle","flip","size"])actorPose[k]+=(actorGoal[k]-actorPose[k])*(1-Math.exp(-dt/85));
   }
   const float=reduceMotion.matches||actorMode==="ending"?0:Math.sin(now/760)*1.8;
-  actor.style.transform=`translate3d(${actorPose.x-47.705}px,${actorPose.y-92.15+float}px,0) rotate(${actorPose.angle}deg) scale(${actorPose.size*actorPose.flip},${actorPose.size})`;
+  actor.style.transform=`translate3d(${actorPose.x-47.705}px,${actorPose.y-92.15+float}px,0) rotate(${actorPose.angle}deg) scale(${actorPose.size}) rotateY(${(1-actorPose.flip)*90}deg)`;
   actorInitialized=true;
  }
  visualFrame=requestAnimationFrame(trackReadyVisual);
