@@ -279,3 +279,6 @@
 .lx-emergency #ready-motion .lx-ready{background-image:url("../../assets/emergency/primary.svg"),var(--lx-gradient)}
 .lx-emergency #ready-motion .lx-ready .lx-flame,.lx-emergency #ready-motion .lx-ready .lx-ready-label{position:absolute;z-index:2}
 .lx-emergency .lx-composer{overflow:hidden}
+
+/* Character opacity matches the final art direction, with all original PNG detail retained. */
+.lx-emergency #chat-character{opacity:.8}
