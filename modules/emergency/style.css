@@ -271,3 +271,11 @@
  filter:brightness(.79);
  border-radius:inherit;
 }
+
+
+/* Full-body Figma actor, original 527 x 1018 PNG. Ending geometry from A1 board. */
+.lx-emergency #chat-character{width:95.41px;height:184.30px}
+.lx-emergency #chat-character img{width:100%;height:100%;object-fit:contain}
+.lx-emergency #chat-character[data-mode="greeting"]{left:4px;top:-137.7px}
+.lx-emergency #chat-character[data-mode="peek"]{left:322px;top:102px;transform:rotate(-22deg)}
+.lx-emergency #chat-character[data-mode="ending"]{left:261.395px;top:calc(617.15px - var(--composer-extra,0px) - var(--keyboard-offset,0px));transform:rotate(36.5657deg)}
