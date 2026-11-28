@@ -137,10 +137,11 @@
 .lx-emergency.is-desktop-keyboard #preview-keyboard{display:block}
 .lx-emergency-page{height:var(--layout-height,100dvh)}
 
-/* Stable viewport mask: feather only the edges where messages continue. */
-.lx-emergency .lx-chat{--fade-top:0px;--fade-bottom:0px;mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade-top),#000 calc(100% - var(--fade-bottom)),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade-top),#000 calc(100% - var(--fade-bottom)),transparent 100%);mask-size:100% 100%;mask-repeat:no-repeat}
-.lx-emergency .lx-chat[data-has-above="true"]{--fade-top:48px}
-.lx-emergency .lx-chat[data-has-below="true"]{--fade-bottom:48px}
+/* Feather the viewport boundaries whenever conversation content reaches them.
+   Independent edge flags prevent a hard rectangular crop. */
+.lx-emergency .lx-chat{--fade-top:0px;--fade-bottom:0px;mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade-top),#000 calc(100% - var(--fade-bottom)),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--fade-top),#000 calc(100% - var(--fade-bottom)),transparent 100%);mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat}
+.lx-emergency .lx-chat[data-has-above="true"],.lx-emergency .lx-chat[data-near-top="true"]{--fade-top:52px}
+.lx-emergency .lx-chat[data-has-below="true"],.lx-emergency .lx-chat[data-near-bottom="true"]{--fade-bottom:38px}
 
 
 .lx-emergency #returned .lx-vector-label{left:50%;transform:translateX(-50%);width:74.11px;height:18.63px;top:16.57px}
@@ -261,7 +262,20 @@
 .lx-emergency .lx-ready-area{z-index:2}
 .lx-emergency .lx-composer{z-index:3}
 .lx-emergency #ready-motion{--ready-light:0;isolation:isolate}
-.lx-emergency #ready-motion::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:310px;height:210px;transform:translate(-50%,-50%);background:radial-gradient(ellipse closest-side,rgba(255,249,232,.92),rgba(255,249,232,.40) 40%,transparent 100%);opacity:var(--ready-light);pointer-events:none}
-.lx-emergency #ready-motion .lx-ready::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,#839bd8,#f8e6d1);box-shadow:inset 0 0 7px #f8f3e6;opacity:var(--ready-light);pointer-events:none}
+
+.lx-emergency #ready-motion .lx-ready::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,#839bd8,#f8e6d1);box-shadow:inset 0 0 7px #f8f3e6;opacity:var(--ready-light);pointer-events:none;z-index:0}
 .lx-emergency #ready-motion .lx-ready .lx-flame,.lx-emergency #ready-motion .lx-ready .lx-ready-label{z-index:1}
 @media(prefers-reduced-motion:reduce){.lx-emergency #chat-character{transition:none}.lx-emergency #chat-character img{animation:none!important}}
+
+/* Separate physical planes. The actor cannot show through the translucent composer. */
+.lx-emergency #ready-glow{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:var(--ready-light,0);background:radial-gradient(ellipse 142px 100px at var(--glow-x,90px) var(--glow-y,729px),rgba(255,236,211,.88) 0%,rgba(255,236,211,.52) 34%,rgba(255,236,211,.15) 72%,transparent 100%)}
+.lx-emergency #actor-viewport{position:absolute;inset:0 0 calc(844px - 769.6px + var(--composer-extra,0px) + var(--keyboard-offset,0px)) 0;z-index:2;pointer-events:none;overflow:hidden;mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 2px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 2px),transparent 100%)}
+.lx-emergency #chat-character{z-index:0;transition:none;will-change:transform}
+.lx-emergency #chat-character img{animation:none!important}
+.lx-emergency .lx-chat,.lx-emergency.is-long-chat .lx-chat{z-index:3}
+.lx-emergency .lx-ready-area{z-index:4}
+.lx-emergency .lx-composer,.lx-emergency .lx-nav{z-index:5}
+.lx-emergency.is-departure #actor-viewport,.lx-emergency.is-departure #ready-glow{display:none}
+.lx-emergency #ready-motion .lx-ready{background-image:url("../../assets/emergency/primary.svg"),var(--lx-gradient)}
+.lx-emergency #ready-motion .lx-ready .lx-flame,.lx-emergency #ready-motion .lx-ready .lx-ready-label{position:absolute;z-index:2}
+.lx-emergency .lx-composer{overflow:hidden}
