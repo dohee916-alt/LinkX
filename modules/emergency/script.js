@@ -14,10 +14,17 @@ function goSaved(){preserve();openSaved("emergency",{resume:1})}
 function home(){stopDemo();clearTimeout(finalTimer);clearTimeout(finishDeadline);clearTimeout(timer);clearTimeout(departureTimer);preserve();navigate("home")}
 
 
-// Permanent actor layer: all positions use the 390 x 844 frame coordinate system.
-const actor=$("chat-character");
+// Single permanent actor, interpolated in root coordinates on every animation frame.
+const actor=$("chat-character"),glow=$("ready-glow");
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
-let actorInitialized=false,actorTarget="",visualFrame=null;
+let actorPose=null,actorGoal=null,actorMove=null,visualFrame=null,actorMode="";
+function syncChatMask(){
+ syncScrollEdges(chat);
+ const first=list.firstElementChild,last=list.lastElementChild;
+ const bounds=chat.getBoundingClientRect(),scale=root.getBoundingClientRect().width/390||1;
+ chat.dataset.nearTop=String(!!first&&first.getBoundingClientRect().top<bounds.top+52*scale);
+ chat.dataset.nearBottom=String(!!last&&last.getBoundingClientRect().bottom>bounds.bottom+1);
+}
 function positionCharacter(){
  if(state.phase==="departure"){actor.hidden=true;return}
  const anchor=list.querySelector("[data-character-anchor]");
@@ -27,15 +34,16 @@ function positionCharacter(){
  const extra=parseFloat(getComputedStyle(root).getPropertyValue("--composer-extra"))||0;
  const scale=root.getBoundingClientRect().width/390||1;
  const bounds=root.getBoundingClientRect(),row=anchor.getBoundingClientRect();
+ // Actor must not be cropped at the chat scroll edge: use screen coordinates.
  let x=24.8,y=Math.max(98,(row.top-bounds.top)/scale-137.7),angle=0;
  if(mode==="peek"){x=322;y=102;angle=-22}
  if(mode==="ending"){x=261.395;y=617.15-inset-extra;angle=36.5657}
- const transform=`translate3d(${x}px,${y}px,0) rotate(${angle}deg)`;
- if(transform!==actorTarget){
-  if(!actorInitialized){actor.style.transition="none";actor.style.transform=transform;actor.hidden=false;actor.getBoundingClientRect();actor.style.removeProperty("transition");actorInitialized=true}
-  else actor.style.transform=transform;
-  actorTarget=transform;
- }
+ const goal={x,y,angle};
+ if(!actorPose){actorPose={...goal};actorGoal={...goal};actorMode=mode}
+ else if(mode!==actorMode){
+  actorMove={from:{...actorPose},to:{...goal},start:performance.now(),duration:mode==="ending"?1250:1000};
+  actorMode=mode;actorGoal={...goal};
+ }else actorGoal=goal;
  actor.dataset.mode=mode;actor.hidden=false;
 }
 function updateChatLayout(){
@@ -45,15 +53,35 @@ function updateChatLayout(){
  const content=rows.reduce((n,r)=>n+r.offsetHeight,0)+Math.max(0,rows.length-1)*12.48;
  root.classList.toggle("is-long-chat",content+76.4>Math.max(0,514.8-inset-extra));
  root.classList.toggle("is-character-peek",content+76.4>514.8);
- positionCharacter();
+ positionCharacter();syncChatMask();
 }
-function trackReadyVisual(){
+let actorInitialized=false;
+function trackReadyVisual(now){
  if(state.phase==="departure"){visualFrame=null;return}
  const motion=$("ready-motion");
  const transform=getComputedStyle(motion).transform;
  const x=transform&&transform!=="none"?new DOMMatrixReadOnly(transform).m41:0;
  const p=Math.max(0,Math.min(1,(x/TRAVEL-.68)/.32));
- motion.style.setProperty("--ready-light",String(p*p*(3-2*p)));
+ const light=p*p*(3-2*p);
+ motion.style.setProperty("--ready-light",String(light));
+ glow.style.setProperty("--ready-light",String(light));
+ glow.style.setProperty("--glow-x",(20.8+x+69.16)+"px");
+ glow.style.setProperty("--glow-y",($("ready-area").offsetTop+22.88)+"px");
+ if(actorPose&&actorGoal&&!actor.hidden){
+  if(reduceMotion.matches){actorPose={...actorGoal};actorMove=null}
+  else if(actorMove){
+   const t=Math.max(0,Math.min(1,(now-actorMove.start)/actorMove.duration)),e=t*t*(3-2*t);
+   const a=actorMove.from,b=actorGoal;
+   // Arc through the space behind the conversation, never a hard jump.
+   actorPose={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-34*Math.sin(Math.PI*e),angle:a.angle+(b.angle-a.angle)*e};
+   if(t>=1){actorMove=null;actorPose={...actorGoal}}
+  }else{
+   for(const k of ["x","y","angle"])actorPose[k]+=(actorGoal[k]-actorPose[k])*.18;
+  }
+  const float=reduceMotion.matches||actorMode==="ending"?0:Math.sin(now/760)*1.8;
+  actor.style.transform=`translate3d(${actorPose.x}px,${actorPose.y+float}px,0) rotate(${actorPose.angle}deg)`;
+  actorInitialized=true;
+ }
  visualFrame=requestAnimationFrame(trackReadyVisual);
 }
 function render({bottom=true}={}){const previousRows=Array.from(list.children);const previousTop=chat.scrollTop;const atBottom=chat.scrollHeight-chat.clientHeight-previousTop<6;const existing=new Map(previousRows.filter(r=>r.dataset.messageKey).map(r=>[r.dataset.messageKey,r]));const nextRows=[];const first=state.messages.findIndex(m=>m.role==="ai");
@@ -62,7 +90,7 @@ if(pending){const dots=document.createElement("div");dots.className="lx-loading"
 if(state.error){const row=document.createElement("div");row.className="lx-error-row lx-row ai";const e=document.createElement("span");e.className="lx-error";e.textContent=errors[state.error]||errors.general;row.append(e,button("다시 시도","⟲",()=>{if(state.invalidInput)recoverInput();else generate()}));nextRows.push(row)}
 for(const old of previousRows)if(!nextRows.includes(old))old.remove();for(let i=0;i<nextRows.length;i++){if(list.children[i]!==nextRows[i])list.insertBefore(nextRows[i],list.children[i]||null)}
 newRow=-1;updateSendState();$("send").setAttribute("aria-label",pending?"생성 중지":"전송");$("send").replaceChildren();if(pending){const stop=document.createElement("img");stop.src="../../assets/emergency/label-stop.svg";stop.alt="";$("send").append(stop)}else{const a=document.createElement("img");a.src="../../assets/emergency/send.svg";a.alt="";$("send").append(a)}
-updateChatLayout();requestAnimationFrame(()=>{if(bottom&&atBottom)chat.scrollTo({top:chat.scrollHeight,behavior:reduceMotion.matches||!actorInitialized||isPreview?"instant":"smooth"});else chat.scrollTop=previousTop;syncScrollEdges(chat);positionCharacter();preserve()});preserve()}
+updateChatLayout();requestAnimationFrame(()=>{if(bottom&&atBottom)chat.scrollTo({top:chat.scrollHeight,behavior:reduceMotion.matches||!actorInitialized||isPreview?"instant":"smooth"});else chat.scrollTop=previousTop;syncChatMask();positionCharacter();preserve()});preserve()}
 function version(index,delta){if(state.timedOut)return;const m=state.messages[index];m.version=Math.max(0,Math.min(m.versions.length-1,m.version+delta));m.text=m.versions[m.version];render()}
 function regenerate(index){if(state.timedOut)return;const m=state.messages[index];if(!m.versions)return;const opts=m.options||alternatives;const next=opts[m.versions.length%opts.length];if(m.versions.length<opts.length)m.versions.push(next);m.version=(m.version+1)%m.versions.length;m.text=m.versions[m.version];render()}
 
@@ -222,15 +250,15 @@ async function ready(reason="manual"){
 function showGreeting(){if(state.phase!=="chat"||state.messages.length)return;newRow=0;state.messages.push({role:"ai",text:greeting});render();scheduleDemo(FIRST_THOUGHT)}
 $("composer").addEventListener("submit",e=>{e.preventDefault();if(!autoDemo)send()});$("saved").onclick=()=>{const b=$("saved");if(b.classList.contains("lx-pressed"))return;b.classList.add("lx-pressed");setTimeout(()=>{b.classList.remove("lx-pressed");goSaved()},140)};$("back").onclick=()=>{$("confirm").hidden=false};$("continue").onclick=()=>{$("confirm").hidden=true;scheduleDemo()};$("leave").onclick=home;$("ready").onclick=()=>ready("manual");$("returned").onclick=()=>{saveConversation({id:state.id,type:"emergency",messages:state.messages,title:state.messages.find(m=>m.role==="user")?.text||greeting});updateStore({emergencyDraft:null});location.href="../textmode/index.html?entry=certify&v=mission-certification-02"};
 $("mic").onclick=()=>{if(autoDemo)return;beginManual();const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return;try{const s=new Speech();s.lang="ko-KR";s.onresult=e=>{input.value=e.results[0][0].transcript;input.dispatchEvent(new Event("input",{bubbles:true}))};s.onerror=()=>{};s.start()}catch{}};
-window.addEventListener("pagehide",preserve);chat.addEventListener("scroll",()=>{state.scroll=chat.scrollTop;syncScrollEdges(chat);positionCharacter()},{passive:true});
+window.addEventListener("pagehide",preserve);chat.addEventListener("scroll",()=>{state.scroll=chat.scrollTop;syncChatMask();positionCharacter()},{passive:true});
 // Development-only preview states for Figma QA (not a visible production screen).
 const preview=query.get("preview");if(preview){if(["long","scroll","loading","error","regenerate","transition","departure"].includes(preview)){let u1=exampleUser[0],u2=exampleUser[1];if(preview==="scroll"){u1+=" 저 사람 그리고 지금 이어폰 꽂고 음악 듣고 있는 것 같은데 내가 가서 말 걸어도 될까..?";u2="근데 그건 가상 상황 연습이었잖아. 실제 사람이 그러면 나 다시는 앞으로 시도 안 해볼 것 같아.. 아 어떡하지 못 가겠어.. 차라리 안 하고 상처도 안 받는게 나을 것 같아"}state.messages=[{role:"ai",text:greeting},{role:"user",text:u1},{role:"ai",text:replies[0],versions:[replies[0]],version:0}];state.turn=1;if(preview!=="regenerate"){state.messages.push({role:"user",text:u2});state.turn=2;if(!["error","loading"].includes(preview))state.messages.push({role:"ai",text:replies[1]},{role:"ai",text:replies[2]})}if(preview==="error")state.error=query.get("error")||"general";if(preview==="loading"){pending=true;setTimeout(()=>{if(pending)generate()},600)}}if(preview==="input"){state.messages=[{role:"ai",text:greeting}];input.value=exampleUser[0]}if(preview==="confirm"){state.messages=[{role:"ai",text:greeting}];$("confirm").hidden=false;}}
 // Fit the original Figma frame as one coordinate space; never individually shift its children.
 function fitFrame(){const w=window.visualViewport?.width??window.innerWidth,h=window.visualViewport?.height??window.innerHeight;root.style.setProperty("--lx-frame-scale",Math.min(w/390,window.innerHeight/844,1));}
 fitFrame();
 visualFrame=requestAnimationFrame(trackReadyVisual);
-new ResizeObserver(()=>{syncScrollEdges(chat)}).observe(chat);
-new ResizeObserver(()=>{updateChatLayout();syncScrollEdges(chat)}).observe(list);
+new ResizeObserver(()=>{syncChatMask()}).observe(chat);
+new ResizeObserver(()=>{updateChatLayout();syncChatMask()}).observe(list);
 
 let baselineHeight=window.visualViewport?.height||window.innerHeight;
 const embedded=window.parent!==window;const nativeTouch=!embedded&&matchMedia("(pointer:coarse)").matches&&navigator.maxTouchPoints>0;if(embedded)input.inputMode="text";
@@ -246,7 +274,7 @@ function resizeComposer(){
  input.style.height=Math.max(23,height)+"px";
  const extra=expanded?Math.min(72.96,Math.max(29.12,Math.round(height/23)*23+4)):0;
  root.style.setProperty("--composer-extra",extra+"px");
- requestAnimationFrame(()=>{updateChatLayout();syncScrollEdges(chat)});
+ requestAnimationFrame(()=>{updateChatLayout();syncChatMask()});
 }
 function keyboardLayout(){
  const viewport=window.visualViewport;
