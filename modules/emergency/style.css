@@ -301,3 +301,8 @@
 @keyframes actor-blink-final{0%,94%,100%{opacity:0}95%,97%{opacity:1}}
 @keyframes actor-open-final{0%,94%,100%{opacity:1}95%,97%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.lx-emergency #chat-character .actor-blink{animation:none!important;opacity:0}.lx-emergency #chat-character .actor-open{animation:none!important;opacity:1}}
+
+/* Restore original actor dimensions; do not swap unequal full-body frames. */
+.lx-emergency #chat-character{width:95.41px;height:184.30px}
+.lx-emergency #chat-character .actor-open{opacity:1;animation:none!important;object-fit:contain}
+.lx-emergency #chat-character .actor-blink{display:none!important;animation:none!important}
