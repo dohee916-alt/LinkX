@@ -282,3 +282,7 @@
 
 /* Character opacity matches the final art direction, with all original PNG detail retained. */
 .lx-emergency #chat-character{opacity:.8}
+
+/* Exact A1 rocket reference proportions; preserve ready gradient and glow. */
+.lx-emergency #ready-motion .lx-ready .lx-flame{left:11.7626%;top:32.4018%;width:14.5186%;height:40.2296%;object-fit:contain}
+.lx-emergency #ready-motion .lx-ready .lx-ready-label{left:30.5084%;top:24.5534%;width:58.1112%;height:50.3176%;background-size:contain;background-repeat:no-repeat;background-position:center}
