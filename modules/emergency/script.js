@@ -34,7 +34,7 @@ function updateActor(now){
  const row=list.querySelector("[data-character-anchor]"),chatRect=chat.getBoundingClientRect(),buttonRect=$("ready").getBoundingClientRect();
  const button={x:(buttonRect.left-rootRect.left)/scale+30.5,y:(buttonRect.top-rootRect.top)/scale-76,angle:36.5657};
  const bubble=row?.getBoundingClientRect();
- const first=bubble?{x:(bubble.left-rootRect.left)/scale+29,y:(bubble.top-rootRect.top)/scale-129,angle:-38}:null;
+ const first=bubble?{x:97.07-47.705,y:(bubble.top-rootRect.top)/scale-3.72-92.15,angle:-52.2039}:null;
  // Switch only when the entire first bubble leaves the visible chat viewport.
  if(!actorAttached&&bubble&&bubble.bottom<=chatRect.top){
   actorAttached=true;
@@ -49,7 +49,7 @@ function updateActor(now){
  }
  actorPosition=goal;actor.hidden=false;
  const float=reduceMotion.matches?0:1.8*Math.sin(now/760);
- actor.style.transform=`translate3d(${goal.x}px,${goal.y+float}px,0) rotate(${goal.angle}deg)`;
+ actor.style.transform=`translate3d(${goal.x}px,${goal.y+float}px,0) rotate(${goal.angle}deg) scaleX(${actorAttached?1:-1})`;
 }
 function updateChatLayout(){
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
