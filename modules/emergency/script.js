@@ -17,7 +17,7 @@ function home(){stopDemo();clearTimeout(finalTimer);clearTimeout(finishDeadline)
 // Single permanent actor, interpolated in root coordinates on every animation frame.
 const actor=$("chat-character"),glow=$("ready-glow");
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
-let actorPose=null,actorGoal=null,actorMove=null,visualFrame=null,actorMode="",peekLatched=false;
+let visualFrame=null;
 function syncChatMask(){
  syncScrollEdges(chat);
  const first=list.firstElementChild,last=list.lastElementChild;
@@ -26,31 +26,7 @@ function syncChatMask(){
  chat.dataset.nearBottom=String(!!last&&last.getBoundingClientRect().bottom>bounds.bottom+1);
 }
 function positionCharacter(){
- if(state.phase==="departure"){actor.hidden=true;return}
- const anchor=list.querySelector("[data-character-anchor]");
- if(!anchor){actor.hidden=true;return}
- const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
- const extra=parseFloat(getComputedStyle(root).getPropertyValue("--composer-extra"))||0;
- const scale=root.getBoundingClientRect().width/390||1;
- const bounds=root.getBoundingClientRect(),row=anchor.getBoundingClientRect(),viewport=chat.getBoundingClientRect();
- const actualY=(row.top-bounds.top)/scale;
- // Follow the actual bubble without delay; float is a separate offset.
- // The viewport fade threshold triggers a one-way relocation; keyboard changes
- // do not toggle the actor back and forth.
- const fadeBoundary=(viewport.top-bounds.top)/scale+52;
- const actorTop=actualY-93.86;
- if(actorTop<=fadeBoundary&&state.messages.length>1)peekLatched=true;
- const mode=state.timedOut?"ending":peekLatched?"peek":"greeting";
- let x=97.07,y=actualY-3.72,angle=-52.2039,flip=-1,size=.957;
- if(mode==="peek"){x=369.705;y=194.15;angle=-22;flip=1;size=1}
- if(mode==="ending"){x=309.1;y=709.3-inset-extra;angle=36.5657;flip=1;size=1}
- const goal={x,y,angle,flip,size};
- if(!actorPose){actorPose={...goal};actorGoal={...goal};actorMode=mode}
- else if(mode!==actorMode){
-  actorMove={from:{...actorPose},to:{...goal},start:performance.now(),duration:mode==="ending"?1250:1000};
-  actorMode=mode;actorGoal={...goal};
- }else actorGoal=goal;
- actor.dataset.mode=mode;actor.hidden=false;
+ actor.hidden=state.phase==="departure";
 }
 function updateChatLayout(){
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
@@ -73,22 +49,15 @@ function trackReadyVisual(now){
  glow.style.setProperty("--ready-light",String(light));
  glow.style.setProperty("--glow-x",(20.8+x+69.16)+"px");
  glow.style.setProperty("--glow-y",($("ready-area").offsetTop+22.88)+"px");
- if(actorMode==="greeting")positionCharacter();
- if(actorPose&&actorGoal&&!actor.hidden){
-  if(reduceMotion.matches){actorPose={...actorGoal};actorMove=null}
-  else if(actorMove){
-   const t=Math.max(0,Math.min(1,(now-actorMove.start)/actorMove.duration)),e=t*t*(3-2*t);
-   const a=actorMove.from,b=actorGoal;
-   // Arc through the space behind the conversation, never a hard jump.
-   actorPose={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-18*Math.sin(Math.PI*e),angle:a.angle+(b.angle-a.angle)*e,flip:a.flip+(b.flip-a.flip)*e,size:a.size+(b.size-a.size)*e};
-   if(t>=1){actorMove=null;actorPose={...actorGoal}}
-  }else{
-   actorPose={...actorGoal};
-  }
-  const float=reduceMotion.matches||actorMode==="ending"?0:Math.sin(now/760)*1.8;
-  actor.style.transform=`translate3d(${actorPose.x-47.705}px,${actorPose.y-92.15+float}px,0) rotate(${actorPose.angle}deg) scale(${actorPose.size}) rotateY(${(1-actorPose.flip)*90}deg)`;
-  actorInitialized=true;
- }
+ // Use the actual moving button's rendered coordinates, not chat or timer state.
+ const bounds=root.getBoundingClientRect(),button=$("ready").getBoundingClientRect();
+ const scale=bounds.width/390||1;
+ const left=(button.left-bounds.left)/scale,top=(button.top-bounds.top)/scale;
+ const float=reduceMotion.matches?0:Math.sin(now/760)*1.8;
+ // Preserve the previous ending pose relative to the button at every position.
+ actor.hidden=false;
+ actor.style.transform=`translate3d(${left+30.5}px,${top-87.6+float}px,0) rotate(36.5657deg)`;
+ actorInitialized=true;
  visualFrame=requestAnimationFrame(trackReadyVisual);
 }
 function render({bottom=true}={}){const previousRows=Array.from(list.children);const previousTop=chat.scrollTop;const atBottom=chat.scrollHeight-chat.clientHeight-previousTop<6;const existing=new Map(previousRows.filter(r=>r.dataset.messageKey).map(r=>[r.dataset.messageKey,r]));const nextRows=[];const first=state.messages.findIndex(m=>m.role==="ai");
