@@ -49,14 +49,7 @@ function trackReadyVisual(now){
  glow.style.setProperty("--ready-light",String(light));
  glow.style.setProperty("--glow-x",(20.8+x+69.16)+"px");
  glow.style.setProperty("--glow-y",($("ready-area").offsetTop+22.88)+"px");
- // Use the actual moving button's rendered coordinates, not chat or timer state.
- const bounds=root.getBoundingClientRect(),button=$("ready").getBoundingClientRect();
- const scale=bounds.width/390||1;
- const left=(button.left-bounds.left)/scale,top=(button.top-bounds.top)/scale;
- const float=reduceMotion.matches?0:Math.sin(now/760)*1.8;
- // Preserve the previous ending pose relative to the button at every position.
  actor.hidden=false;
- actor.style.transform=`translate3d(${left+30.5}px,${top-87.6+float}px,0) rotate(36.5657deg)`;
  actorInitialized=true;
  visualFrame=requestAnimationFrame(trackReadyVisual);
 }
