@@ -26,30 +26,38 @@ function syncChatMask(){
  chat.dataset.nearBottom=String(!!last&&last.getBoundingClientRect().bottom>bounds.bottom+1);
 }
 let actorAttached=false,actorTransit=null,actorPosition=null;
-function positionCharacter(){
- actor.hidden=state.phase==="departure";
+function positionCharacter(){actor.hidden=state.phase==="departure";}
+function startActorArrival(){
+ if(actorAttached)return;
+ actorAttached=true;
+ actorTransit={start:performance.now(),from:actorPosition};
 }
 function updateActor(now){
  const rootRect=root.getBoundingClientRect(),scale=rootRect.width/390||1;
- const row=list.querySelector("[data-character-anchor]"),chatRect=chat.getBoundingClientRect(),buttonRect=$("ready").getBoundingClientRect();
- const button={x:(buttonRect.left-rootRect.left)/scale+30.5,y:(buttonRect.top-rootRect.top)/scale-76,angle:36.5657};
+ const row=list.querySelector("[data-character-anchor]"),buttonRect=$("ready").getBoundingClientRect();
+ const bx=(buttonRect.left-rootRect.left)/scale,by=(buttonRect.top-rootRect.top)/scale;
  const bubble=row?.getBoundingClientRect();
- const first=bubble?{x:97.07-47.705,y:(bubble.top-rootRect.top)/scale-3.72-92.15,angle:-52.2039}:null;
- // Switch only when the entire first bubble leaves the visible chat viewport.
- if(!actorAttached&&bubble&&bubble.bottom<=chatRect.top){
-  actorAttached=true;
-  actorTransit={from:actorPosition||first,start:now};
- }
- let goal=actorAttached?button:first;
- if(!goal){actor.hidden=true;return}
- if(actorTransit){
-  const t=reduceMotion.matches?1:Math.min(1,(now-actorTransit.start)/700),e=t*t*(3-2*t),a=actorTransit.from;
-  goal={x:a.x+(button.x-a.x)*e,y:a.y+(button.y-a.y)*e,angle:a.angle+(button.angle-a.angle)*e};
+ const first=bubble?{x:97.07,y:(bubble.top-rootRect.top)/scale-3.72,angle:-52.2039}:null;
+ if(state.timedOut&&!actorAttached)startActorArrival();
+ if(!actorAttached&&!first){actor.hidden=true;return;}
+ const target={x:bx+44,y:by-27,angle:-52.2039};
+ let goal=first||target,blend=0;
+ if(actorAttached){
+  const t=actorTransit?(reduceMotion.matches?1:Math.min(1,(now-actorTransit.start)/1400)):1;
+  const e=t*t*t*(t*(t*6-15)+10),a=actorTransit?.from||first||target;
+  goal={x:a.x+(target.x-a.x)*e,y:a.y+(target.y-a.y)*e-18*Math.sin(Math.PI*e),angle:a.angle};
+  blend=Math.max(0,Math.min(1,(t-.68)/.32));
   if(t>=1)actorTransit=null;
  }
  actorPosition=goal;actor.hidden=false;
- const float=reduceMotion.matches?0:1.8*Math.sin(now/760);
- actor.style.transform=`translate3d(${goal.x}px,${goal.y+float}px,0) rotate(${goal.angle}deg) scaleX(${actorAttached?1:-1})`;
+ const float=reduceMotion.matches||actorAttached?0:1.8*Math.sin(now/760);
+ actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15+float}px,0) rotate(${goal.angle}deg) scaleX(-1)`;
+ actor.style.opacity=String(.8*(1-blend));
+ const end=$("ending-character");
+ end.hidden=blend===0;
+ end.style.opacity=String(blend);
+ // Exact Figma affine transform relative to the ready button; no independent flip or scale animation.
+ end.style.transform=`matrix(-0.93687487,0.34966484,0.34966484,0.93687487,${bx+1.06088731*138.32},${by-2.49084483*49.92})`;
 }
 function updateChatLayout(){
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
@@ -173,11 +181,11 @@ function tick(){if(state.phase!=="chat")return;clearTimeout(finalTimer);clearTim
 // Show the same four-dot generation state before the final automatic reply.
 function showFinalLoading(){
  if(state.phase!=="chat"||state.timedOut||pending||state.error)return;
- pending=true;render();
+ startActorArrival();pending=true;render();
  clearTimeout(finalTimer);
  finalTimer=setTimeout(()=>{pending=false;showFinal()},FINAL_LOADING);
 }
-function showFinal(){if(state.phase!=="chat"||state.timedOut)return;stopDemo();input.value="";resizeComposer();state.timedOut=true;clearTimeout(timer);clearTimeout(greetingTimer);pending=false;state.error=null;newRow=state.messages.length;state.messages.push({role:"ai",text:state.lastIntent==="unsafe"||state.lastIntent==="boundary"||state.lastIntent==="decline"?"오늘은 여기까지 해도 괜찮아. 네가 편할 때 다시 도전하자.":replies[2]});input.blur();input.readOnly=true;if(!direct()){clearTimeout(finishDeadline);clearTimeout(finalTimer);const motion=$("ready-motion"),t=getComputedStyle(motion).transform;const x=t&&t!=="none"?new DOMMatrixReadOnly(t).m41:positionAt();if(readyAnimation){readyAnimation.onfinish=null;readyAnimation.cancel();readyAnimation=null}state.startedAt=Date.now()-DURATION;setReadyX(x);const settle=motion.animate([{transform:"translate3d("+x+"px,0,0)"},{transform:"translate3d("+TRAVEL+"px,0,0)"}],{duration:reduceMotion.matches?0:Math.max(250,Math.min(1000,(TRAVEL-x)*8)),easing:"ease-out",fill:"forwards"});readyAnimation=settle;settle.onfinish=()=>{setReadyX(TRAVEL);settle.cancel();if(readyAnimation===settle)readyAnimation=null};finalTimer=setTimeout(()=>ready("timeout"),FINAL_READ_HOLD)}render()}
+function showFinal(){if(state.phase!=="chat"||state.timedOut)return;startActorArrival();stopDemo();input.value="";resizeComposer();state.timedOut=true;clearTimeout(timer);clearTimeout(greetingTimer);pending=false;state.error=null;newRow=state.messages.length;state.messages.push({role:"ai",text:state.lastIntent==="unsafe"||state.lastIntent==="boundary"||state.lastIntent==="decline"?"오늘은 여기까지 해도 괜찮아. 네가 편할 때 다시 도전하자.":replies[2]});input.blur();input.readOnly=true;if(!direct()){clearTimeout(finishDeadline);clearTimeout(finalTimer);const motion=$("ready-motion"),t=getComputedStyle(motion).transform;const x=t&&t!=="none"?new DOMMatrixReadOnly(t).m41:positionAt();if(readyAnimation){readyAnimation.onfinish=null;readyAnimation.cancel();readyAnimation=null}state.startedAt=Date.now()-DURATION;setReadyX(x);const settle=motion.animate([{transform:"translate3d("+x+"px,0,0)"},{transform:"translate3d("+TRAVEL+"px,0,0)"}],{duration:reduceMotion.matches?0:Math.max(250,Math.min(1000,(TRAVEL-x)*8)),easing:"ease-out",fill:"forwards"});readyAnimation=settle;settle.onfinish=()=>{setReadyX(TRAVEL);settle.cancel();if(readyAnimation===settle)readyAnimation=null};finalTimer=setTimeout(()=>ready("timeout"),FINAL_READ_HOLD)}render()}
 function finishTimer(){if(state.phase!=="chat")return;if(!direct()){if(state.timedOut)return;if(state.error||pending||typing||state.turn<exampleUser.length){finishDeadline=setTimeout(finishTimer,500);return}showFinal();return}showFinal();ready("timeout")}
 // Close the keyboard first; start the button travel only after the layout has settled.
 async function waitForKeyboardDismissal(){
