@@ -292,3 +292,12 @@
 .lx-emergency #ready-motion #chat-character{left:30.5px;top:-87.6px;transform:rotate(36.5657deg);z-index:-1;transition:none;animation:none;will-change:auto}
 .lx-emergency #ready-motion .lx-ready{z-index:1}
 .lx-emergency.is-departure #chat-character{display:none!important}
+
+/* Approved character pair; aligned on a common image plane. */
+.lx-emergency #chat-character{width:95.41px;height:161px;transform-origin:center;opacity:.8;transition:none}
+.lx-emergency #chat-character img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:none!important}
+.lx-emergency #chat-character .actor-blink{opacity:0;object-fit:fill;animation:actor-blink-final 5.6s steps(1,end) infinite!important}
+.lx-emergency #chat-character .actor-open{animation:actor-open-final 5.6s steps(1,end) infinite!important}
+@keyframes actor-blink-final{0%,94%,100%{opacity:0}95%,97%{opacity:1}}
+@keyframes actor-open-final{0%,94%,100%{opacity:1}95%,97%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.lx-emergency #chat-character .actor-blink{animation:none!important;opacity:0}.lx-emergency #chat-character .actor-open{animation:none!important;opacity:1}}
