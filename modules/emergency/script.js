@@ -39,25 +39,37 @@ function updateActor(now){
  const bubble=row?.getBoundingClientRect();
  const first=bubble?{x:97.07,y:(bubble.top-rootRect.top)/scale-3.72,angle:-52.2039}:null;
  if(state.timedOut&&!actorAttached)startActorArrival();
- if(!actorAttached&&!first){actor.hidden=true;return;}
- const target={x:bx+44,y:by-27,angle:-52.2039};
- let goal=first||target,blend=0;
- if(actorAttached){
-  const t=actorTransit?(reduceMotion.matches?1:Math.min(1,(now-actorTransit.start)/1400)):1;
-  const e=t*t*t*(t*(t*6-15)+10),a=actorTransit?.from||first||target;
-  goal={x:a.x+(target.x-a.x)*e,y:a.y+(target.y-a.y)*e-18*Math.sin(Math.PI*e),angle:a.angle};
-  blend=Math.max(0,Math.min(1,(t-.68)/.32));
-  if(t>=1)actorTransit=null;
- }
- actorPosition=goal;actor.hidden=false;
- const float=reduceMotion.matches||actorAttached?0:1.8*Math.sin(now/760);
- actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15+float}px,0) rotate(${goal.angle}deg) scaleX(-1)`;
- actor.style.opacity=String(.8*(1-blend));
  const end=$("ending-character");
- end.hidden=blend===0;
- end.style.opacity=String(blend);
- // Exact Figma affine transform relative to the ready button; no independent flip or scale animation.
- end.style.transform=`matrix(-0.93687487,0.34966484,0.34966484,0.93687487,${bx+1.06088731*138.32},${by-2.49084483*49.92})`;
+ const smooth=t=>t*t*t*(t*(t*6-15)+10);
+ let goal=first,entry=0;
+ if(actorAttached){
+  const elapsed=actorTransit?Math.max(0,now-actorTransit.start):1700;
+  const t=reduceMotion.matches?1700:Math.min(1700,elapsed);
+  const from=actorTransit?.from||first||{x:97.07,y:by-180,angle:-52.2039};
+  if(t<650){
+   const e=smooth(t/650);
+   goal={x:from.x+(-150-from.x)*e,y:from.y-28*Math.sin(Math.PI*e),angle:from.angle};
+  }else{
+   goal=null;
+   entry=smooth(Math.min(1,Math.max(0,(t-730)/970)));
+  }
+  if(t>=1700)actorTransit=null;
+ }
+ if(goal){
+  actorPosition=goal;
+  actor.hidden=false;
+  actor.style.opacity=".8";
+  const float=reduceMotion.matches||actorAttached?0:1.8*Math.sin(now/760);
+  actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15+float}px,0) rotate(${goal.angle}deg) scaleX(-1)`;
+ }else actor.hidden=true;
+ // Enter from beyond the right edge, already in the final pose. Never swap
+ // artwork while visible; the actor plane clips both entrances and exits.
+ end.hidden=!actorAttached||entry===0;
+ end.style.opacity="1";
+ const tx=bx+1.06088731*138.32,ty=by-2.49084483*49.92;
+ const dx=(1-entry)*Math.max(280,390+230-tx);
+ const dy=(1-entry)*32-18*Math.sin(Math.PI*entry);
+ end.style.transform=`matrix(-0.93687487,0.34966484,0.34966484,0.93687487,${tx+dx},${ty+dy})`;
 }
 function updateChatLayout(){
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
