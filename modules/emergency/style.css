@@ -306,3 +306,10 @@
 .lx-emergency #chat-character{width:95.41px;height:184.30px}
 .lx-emergency #chat-character .actor-open{opacity:1;animation:none!important;object-fit:contain}
 .lx-emergency #chat-character .actor-blink{display:none!important;animation:none!important}
+
+/* Final pose follows approved A1 transform; the chat and composer retain their layout. */
+.lx-emergency #ending-character{position:absolute;left:0;top:0;width:215.39px;height:201.37px;transform-origin:0 0;pointer-events:none;filter:brightness(1.01) contrast(1.0333) saturate(.79);object-fit:fill}
+.lx-emergency #ready-motion .lx-ready{height:49.92px;min-height:49.92px;border:0;border-radius:24.96px;box-sizing:border-box}
+/* Center the visible icon/text group, not the text line box. */
+.lx-emergency #ready-motion .lx-ready .lx-flame{left:11.7626%;top:29.8852%;width:14.5186%;height:40.2296%}
+.lx-emergency #ready-motion .lx-ready .lx-ready-label{left:30.9799%;top:31.337%;width:54.0346%;height:37.3264%;background-size:100% 100%;background-position:center}
