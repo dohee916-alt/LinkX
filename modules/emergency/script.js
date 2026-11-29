@@ -25,8 +25,31 @@ function syncChatMask(){
  chat.dataset.nearTop=String(!!first&&first.getBoundingClientRect().top<bounds.top+52*scale);
  chat.dataset.nearBottom=String(!!last&&last.getBoundingClientRect().bottom>bounds.bottom+1);
 }
+let actorAttached=false,actorTransit=null,actorPosition=null;
 function positionCharacter(){
  actor.hidden=state.phase==="departure";
+}
+function updateActor(now){
+ const rootRect=root.getBoundingClientRect(),scale=rootRect.width/390||1;
+ const row=list.querySelector("[data-character-anchor]"),chatRect=chat.getBoundingClientRect(),buttonRect=$("ready").getBoundingClientRect();
+ const button={x:(buttonRect.left-rootRect.left)/scale+30.5,y:(buttonRect.top-rootRect.top)/scale-76,angle:36.5657};
+ const bubble=row?.getBoundingClientRect();
+ const first=bubble?{x:(bubble.left-rootRect.left)/scale+29,y:(bubble.top-rootRect.top)/scale-129,angle:-38}:null;
+ // Switch only when the entire first bubble leaves the visible chat viewport.
+ if(!actorAttached&&bubble&&bubble.bottom<=chatRect.top){
+  actorAttached=true;
+  actorTransit={from:actorPosition||first,start:now};
+ }
+ let goal=actorAttached?button:first;
+ if(!goal){actor.hidden=true;return}
+ if(actorTransit){
+  const t=reduceMotion.matches?1:Math.min(1,(now-actorTransit.start)/700),e=t*t*(3-2*t),a=actorTransit.from;
+  goal={x:a.x+(button.x-a.x)*e,y:a.y+(button.y-a.y)*e,angle:a.angle+(button.angle-a.angle)*e};
+  if(t>=1)actorTransit=null;
+ }
+ actorPosition=goal;actor.hidden=false;
+ const float=reduceMotion.matches?0:1.8*Math.sin(now/760);
+ actor.style.transform=`translate3d(${goal.x}px,${goal.y+float}px,0) rotate(${goal.angle}deg)`;
 }
 function updateChatLayout(){
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
@@ -49,7 +72,7 @@ function trackReadyVisual(now){
  glow.style.setProperty("--ready-light",String(light));
  glow.style.setProperty("--glow-x",(20.8+x+69.16)+"px");
  glow.style.setProperty("--glow-y",($("ready-area").offsetTop+22.88)+"px");
- actor.hidden=false;
+ updateActor(now);
  actorInitialized=true;
  visualFrame=requestAnimationFrame(trackReadyVisual);
 }
