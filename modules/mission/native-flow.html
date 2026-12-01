@@ -481,6 +481,22 @@ body,#stage,.screen,.btn,button{font-family:var(--figma-font)}
   78%{transform:scale(1.025);opacity:.20}
   100%{transform:scale(1);opacity:.12}
 }
+/* Match home CTA halo exactly; preserve the reward button's own fill and label. */
+#rewardActions #seeReward.attention{
+  animation:none;
+  box-shadow:inset 0 0 8px rgba(248,243,230,.35);
+}
+#rewardActions #seeReward.attention::before{
+  inset:0;
+  background:transparent;
+  border-radius:inherit;
+  box-shadow:0 0 26.2px 3px rgba(248,243,230,1);
+  opacity:0;
+  pointer-events:none;
+  animation:rewardHomeHalo 2.6s ease-in-out infinite;
+}
+@keyframes rewardHomeHalo{0%{opacity:0}25%,55%{opacity:1}82%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#rewardActions #seeReward.attention::before{animation:none;opacity:1}}
 /* Exact Figma arrow and bow paths from 1835:6647; no round spotlight behind final reward. */
 #ribbonBadge .vector-halo,#ribbonBadge .vector-halo-close{opacity:0}
 #ribbonBadge.drawing .bow-string,#ribbonBadge.drawing .bow-arc,#ribbonBadge.drawing .arc-highlight,#ribbonBadge.drawing .arrow-shaft{stroke-dasharray:100;stroke-dashoffset:100}
