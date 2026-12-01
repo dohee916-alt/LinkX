@@ -205,7 +205,38 @@ async function initDepartureEyes(){
  const frames=[],add=(duration,fn)=>{const n=Math.max(2,Math.round(duration/16));for(let i=1;i<=n;i++)frames.push({at:(frames.at(-1)?.at||0)+duration/n,p:fn(i/n)})};
  add(24,t=>mix(open,half,t));add(32,close);add(32,()=>closed);add(64,t=>close(1-t));add(40,t=>mix(half,open,t));
  const total=frames.at(-1).at;
- function paint(p){ctx.putImageData(p,X,Y)}
+ // Far eye: the visible sliver on the face contour, in original asset coordinates.
+ // Reconstruct the lid from adjacent purple pixels while retaining the silhouette glow.
+ const fx=605,fy=547,fw=67,fh=83;
+ const farOpen=ctx.getImageData(fx,fy,fw,fh);
+ const farLid=copy(farOpen);
+ for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
+  const i=(y*fw+x)*4,gx=fx+x,gy=fy+y;
+  // Only the blue iris; leave the white outline and exterior alpha untouched.
+  const R=farOpen.data[i],G=farOpen.data[i+1],B=farOpen.data[i+2];
+  const k=clamp((B-R-24)/45)*clamp((155-G)/45);
+  if(k<=0||farOpen.data[i+3]<8)continue;
+  const bg=ctx.getImageData(604,gy,1,1).data;
+  for(let j=0;j<3;j++)farLid.data[i+j]=farOpen.data[i+j]*(1-k)+bg[j]*k;
+ }
+ function paintFar(amount){
+  const out=copy(farOpen);
+  // Same downward eyelid travel as the near eye, projected onto the narrow far eye.
+  const threshold=554+amount*69;
+  for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
+   const i=(y*fw+x)*4,gx=fx+x,gy=fy+y;
+   const a=amount>=1?1:clamp((threshold-(gy-.43*(gx-640)))/5);
+   for(let j=0;j<3;j++)out.data[i+j]=farOpen.data[i+j]*(1-a)+farLid.data[i+j]*a;
+  }
+  ctx.putImageData(out,fx,fy);
+ }
+ function paint(p){
+  ctx.putImageData(p,X,Y);
+  const f=frames.find(v=>v.p===p);
+  const t=f?.at||0;
+  const amount=t<=56?ease(clamp(t/56)):t<=88?1:1-ease(clamp((t-88)/104));
+  paintFar(amount);
+ }
  paint(open);halfImage.after(layer);original.style.display='none';halfImage.style.display='none';
  let timer=0,raf=0,active=false;
  const canBlink=()=>!section.hidden&&!document.hidden&&!reduced.matches;
