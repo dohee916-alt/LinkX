@@ -39,7 +39,8 @@
 .lx-departure{inset:0;display:block}
 .lx-departure .lx-breath{position:absolute;left:70.2px;top:237.12px;margin:0}
 .lx-departure .lx-echo{width:390px;height:412.29px;left:124.8px;top:124.8px;animation:none;transform:translate(-50%,-50%)}
-.lx-departure .lx-depart-character{width:357.19px;height:287.51px;left:-57.93px;top:-16.55px;transform:none;opacity:1}
+.lx-departure .lx-depart-character{width:311px;height:405px;left:-72.8382568px;top:-47.8635254px;transform-origin:0 0;transform:rotate(-13.025112deg);object-fit:cover;opacity:1;filter:saturate(.83);pointer-events:none}
+.lx-departure .lx-depart-character-half{opacity:0;clip-path:ellipse(11% 8% at 47% 33.5%)}
 .lx-departure h1{position:absolute;left:20.8px;top:511.68px;width:348.4px;margin:0}
 .lx-departure p{position:absolute;left:20.8px;top:558.96px;width:348.4px;margin:0;line-height:23px}
 .lx-departure .lx-primary{position:absolute;left:125.84px;top:754.72px;margin:0}

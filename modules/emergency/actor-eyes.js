@@ -105,12 +105,12 @@ async function init(){
  display.className='actor-eye-animation';display.setAttribute('aria-hidden','true');
  Object.assign(display.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'contain',display:'block',pointerEvents:'none'});
  const frames=[],add=(duration,fn)=>{const n=Math.max(2,Math.round(duration/16));for(let i=1;i<=n;i++)frames.push({at:(frames.at(-1)?.at||0)+duration/n,p:fn(i/n)})};
- add(48,t=>blend(half,open,t));add(32,()=>open);add(48,t=>blend(open,half,t));
- add(64,t=>closing(half,clean,closed,t));add(64,()=>closed);add(96,t=>closing(half,clean,closed,1-t));
+ add(48,t=>blend(open,half,t));
+ add(64,t=>closing(half,clean,closed,t));add(64,()=>closed);add(96,t=>closing(half,clean,closed,1-t));add(48,t=>blend(half,open,t));
  const total=frames.at(-1).at;
- ctx.putImageData(half,0,0);actor.append(display);original.style.display='none';
+ ctx.putImageData(open,0,0);actor.append(display);original.style.display='none';
  let timer=0,raf=0;
- function reset(){clearTimeout(timer);cancelAnimationFrame(raf);ctx.putImageData(half,0,0)}
+ function reset(){clearTimeout(timer);cancelAnimationFrame(raf);ctx.putImageData(open,0,0)}
  function schedule(delay=1400+Math.random()*1300){
   clearTimeout(timer);if(document.hidden||reduced.matches)return;
   timer=setTimeout(()=>{
@@ -118,7 +118,7 @@ async function init(){
    const start=performance.now();let last=-1;
    function tick(now){
     if(document.hidden||reduced.matches||actor.hidden){reset();schedule();return}
-    const elapsed=now-start;if(elapsed>=total){ctx.putImageData(half,0,0);schedule();return}
+    const elapsed=now-start;if(elapsed>=total){ctx.putImageData(open,0,0);schedule();return}
     let i=frames.findIndex(f=>f.at>=elapsed);if(i<0)i=frames.length-1;
     if(i!==last){ctx.putImageData(frames[i].p,0,0);last=i}
     raf=requestAnimationFrame(tick);
@@ -132,3 +132,21 @@ async function init(){
  schedule(650);
 }
 init().catch(e=>console.warn('Emergency eye animation preparation failed',e));
+
+// Departure: preserve the original open-eye body, animate only the eye region.
+function initDepartureEyes(){
+ const section=document.getElementById('departure'), overlay=section?.querySelector('.lx-depart-character-half');
+ if(!section||!overlay)return;
+ let timer=0,blink=null,active=false;
+ const canBlink=()=>!section.hidden&&!document.hidden&&!reduced.matches;
+ function stop(){clearTimeout(timer);blink?.cancel();blink=null;overlay.style.opacity='0';active=false}
+ function schedule(delay=1400+Math.random()*1300){
+  clearTimeout(timer);if(!canBlink())return;
+  timer=setTimeout(()=>{if(!canBlink()){stop();return}blink=overlay.animate([{opacity:0,offset:0},{opacity:1,offset:.18},{opacity:1,offset:.55},{opacity:0,offset:1}],{duration:320,easing:'ease-in-out'});blink.onfinish=()=>{blink=null;schedule()};},delay);
+ }
+ function sync(){if(!canBlink()){stop();return}if(!active){active=true;schedule(650)}}
+ new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);window.addEventListener('pagehide',stop);
+ overlay.decode().then(sync).catch(e=>console.warn('Departure eye asset failed',e));
+}
+initDepartureEyes();
