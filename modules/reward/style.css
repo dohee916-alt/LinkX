@@ -189,3 +189,8 @@ button:focus-visible{outline:2px solid #fbe68e;outline-offset:3px}
 .lx-modal--earned .lx-pill{align-self:center}
 .lx-pill--recap{align-self:flex-start}
 .lx-recap .lx-pill--recap{margin:0}.lx-recap .lx-pill--recap+.lx-title28{margin-top:11px}/* keep M12 positions: pill 24px vs text 15px */
+
+/* Home button (HINA): white, top-right, goes to 메인 */
+.home-button{position:absolute;right:20px;top:8px;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:#FFFFFF;pointer-events:auto;border-radius:22px;transition:transform 100ms}
+.home-button:active{transform:scale(.97)}
+.home-button:focus-visible{outline:2px solid #fbe68e;outline-offset:2px}

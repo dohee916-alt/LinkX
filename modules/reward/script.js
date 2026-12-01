@@ -2,7 +2,7 @@
 // Drag to move, pinch (touch) / ctrl+wheel (trackpad) to zoom, +/- buttons kept.
 import {getStore} from "../../shared/store.js";
 import {navigate, registerRoute} from "../../shared/navigation.js";
-import {REWARDS, unlockedIds, sortedRewards, recordFor} from "./data.js?v=reward-map-20261201m";
+import {REWARDS, unlockedIds, sortedRewards, recordFor} from "./data.js?v=reward-map-20261201n";
 
 const $=id=>document.getElementById(id);
 const W=390, H=844, CW=1000, CH=1500;
@@ -12,6 +12,10 @@ const PAD={top:150,bottom:70,side:40};
 const MIN_S=(H-PAD.top-PAD.bottom)/CH, MAX_S=2.2, STEP=1.4;
 const art=id=>"./art/reward-"+String(id).padStart(2,"0")+".png";
 const extra=n=>"./art/extra-"+n+".png";
+// Other locked icons on the map: name = team asset name in Figma (캐릭터 일러스트, 리워드 › REWARD);
+// number continues after 08 in map order. Every locked icon opens the same 미획득 popup (HINA).
+const EXTRA_NAMES={"16":"별 이야기","03":"함께하는 사람들","09":"달과 구름","13":"특별한 날","14":"미션 체크리스트","11":"별빛 위치","15":"목표 깃발","20":"별 선물","10":"망원경","12":"별을 향한 여정","05":"두 개의 궤도","18":"별빛 참 장식","19":"두 별의 궤도","08":"별자리 그래프"};
+const EXTRA_ORDER=["16","03","09","13","14","11","15","20","10","12","05","18","19","08"];
 
 // Canvas coordinates copied from Figma M01 "Sky canvas · 1000×1500".
 const GROUPS=[
@@ -63,7 +67,8 @@ function render(){
       if(isReward&&item===latest&&groupOwned){
         const glow=document.createElement("span");glow.className="latest-glow";glow.style.left=x+"px";glow.style.top=y+"px";wrap.prepend(glow);
       }
-      const node=document.createElement(isReward?"button":"span");
+      const isExtra=!isReward&&!!EXTRA_NAMES[item];
+      const node=document.createElement(isReward||isExtra?"button":"span");
       node.className="node"+(isReward?" reward":" deco")+(isReward&&!unlocked.has(item)?" is-locked":"");
       node.style.left=(x-size/2)+"px";node.style.top=(y-size/2)+"px";node.style.width=size+"px";node.style.height=size+"px";
       const img=document.createElement("img");img.alt="";img.draggable=false;img.decoding="async";
@@ -75,6 +80,11 @@ function render(){
         const name=String(item).padStart(2,"0")+" · "+REWARDS[item].name;
         node.setAttribute("aria-label",name+(unlocked.has(item)?" 리워드 상세 보기":" 미획득 리워드 안내"));
         node.addEventListener("click",e=>{if(gesture.suppressClick){e.preventDefault();return;}openReward(item,node);});
+      }else if(isExtra){
+        const no=9+EXTRA_ORDER.indexOf(item);
+        node.type="button";node.classList.add("reward","is-locked");node.classList.remove("deco");
+        node.setAttribute("aria-label",pad(no)+" · "+EXTRA_NAMES[item]+" 미획득 리워드 안내");
+        node.addEventListener("click",e=>{if(gesture.suppressClick){e.preventDefault();return;}openLockedExtra(item,no,node);});
       }else node.setAttribute("aria-hidden","true");
       wrap.append(node);
     });
@@ -193,6 +203,11 @@ function openReward(id,from){
   $("locked-modal").hidden=true;$("earned-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);
   (withRecord?$("close-detail"):$("em-done")).focus();
 }
+function openLockedExtra(item,no,from){
+  state.active=null;state.returnFocus=from||document.activeElement;
+  $("lm-art").src=extra(item);$("lm-pill").textContent="미획득 REWARD "+pad(no);$("lm-title").textContent=EXTRA_NAMES[item];
+  $("earned-modal").hidden=true;$("locked-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);$("close-locked").focus();
+}
 function restoreFocus(){(state.returnFocus?.isConnected?state.returnFocus:$("map")).focus();}
 function closeReward(){$("modal-overlay").hidden=true;lockMap(false);state.active=null;restoreFocus();}
 function closePage(){$("detail-page").hidden=true;lockMap(false);state.active=null;restoreFocus();}
@@ -210,6 +225,7 @@ function openHistory(){
 function closeHistory(){$("history-view").hidden=true;$("modal-overlay").inert=false;$("show-history").focus();}
 $("show-history").addEventListener("click",openHistory);$("close-history").addEventListener("click",closeHistory);$("return-to-detail").addEventListener("click",closeHistory);
 $("current-mission").addEventListener("click",()=>navigate("home"));
+$("home").addEventListener("click",()=>navigate("home"));
 $("back").addEventListener("click",()=>{if(new URLSearchParams(location.search).get("from")==="mission"){registerRoute("reward-receipt","modules/mission/index.html");navigate("reward-receipt",{view:"reward-3"});}else navigate("home");});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(!$("history-view").hidden)closeHistory();else if(!$("modal-overlay").hidden)closeReward();else if(!$("detail-page").hidden)closePage();}
