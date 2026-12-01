@@ -67,14 +67,14 @@ function updateActor(now){
   const from=actorTransit?.from||first||{x:97.07,y:by-180,angle:-52.2039};
   if(t<ACTOR_EXIT_MS&&actorTransit?.visible){
    const p=actorEase(t/ACTOR_EXIT_MS);
-   // Drift in a visibly curved, buoyant path: dip first, then bank left and float beyond the edge.
-   // Keep every point at or below the starting height (screen Y increases downward).
+   // Float into the empty space above the first bubble, then drift off the left edge.
+   // Gentle curved travel and banking, with no downward sweep across the conversation.
    const u=actorClamp(t/ACTOR_EXIT_MS);
-   const x=actorBezier(from.x,from.x+6,from.x-42,-172,p);
-   const dip=actorBezier(0,112,115,55,p);
-   const bob=10*Math.sin(4*Math.PI*u)*Math.sin(Math.PI*u);
-   const y=from.y+Math.max(0,dip+bob);
-   const bank=from.angle+16*Math.sin(Math.PI*u)-8*Math.sin(2*Math.PI*u);
+   const x=actorBezier(from.x,from.x-5,from.x-46,-172,p);
+   const rise=actorBezier(0,64,91,66,p);
+   const bob=5*Math.sin(4*Math.PI*u)*Math.sin(Math.PI*u);
+   const y=from.y-Math.max(0,rise+bob);
+   const bank=from.angle-12*Math.sin(Math.PI*u)+5*Math.sin(2*Math.PI*u);
    goal={x,y,angle:bank,sx:1,sy:1};
   }else goal=null;
   if(t>=ACTOR_ENTER_AT){
@@ -106,7 +106,7 @@ function updateActor(now){
  }
  // When the first bubble scrolls out, clip the mascot at the chat boundary rather than letting it rise over the visible messages.
  const chatTop=(chat.getBoundingClientRect().top-rootRect.top)/scale;
- const clipOld=!!goal&&(actorAttached||chat.scrollTop>1);
+ const clipOld=!!goal&&!actorAttached&&chat.scrollTop>1;
  $("actor-viewport").style.clipPath=clipOld&&!entryVisible?`inset(${Math.max(0,chatTop)}px 0 0 0)`:"";
  if(goal&&!actorAttached&&bubble&&bubble.bottom<chat.getBoundingClientRect().top+24*scale)goal=null;
  if(goal){
