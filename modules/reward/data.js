@@ -19,13 +19,17 @@ export const DEMO_RECORD = Object.freeze({
 });
 // Earlier exhibition missions — mission titles and experience text taken verbatim from the team's
 // mission/reward screens in Figma (💐구동 최종 · 세인 pages). Shown for rewards already owned.
+// `next` = the description of the following team mission (QUEST/02–04), verbatim.
 export const PAST_RECORDS = Object.freeze({
   2:{rewardId:2, questNo:"01", missionTitle:"대화해볼 사람 발견하기", source:"demo",
-     reflection:"도서관 앞에서 대화해볼 외국 학생을 발견했어요. 주변을 살펴보는 작은 용기를 냈어요."},
+     reflection:"도서관 앞에서 대화해볼 외국 학생을 발견했어요. 주변을 살펴보는 작은 용기를 냈어요.",
+     next:"상대를 피하지 않고 짧게 눈을 마주쳐 봐요. 말을 걸기 전 작은 사회적 신호를 보내요."},
   3:{rewardId:3, questNo:"02", missionTitle:"눈 마주치기", source:"demo",
-     reflection:"강의실에서 눈이 마주쳤지만 피하지 않았어요. 짧은 시선 교환에 성공했어요."},
+     reflection:"강의실에서 눈이 마주쳤지만 피하지 않았어요. 짧은 시선 교환에 성공했어요.",
+     next:"외국 학생과 눈이 마주쳤을 때 가볍게 미소 지어 봐요. 대화에 열려 있다는 신호를 전해요."},
   4:{rewardId:4, questNo:"03", missionTitle:"눈 마주치고 미소 짓기", source:"demo",
-     reflection:"카페에서 미소 지었더니 상대도 웃어줬어요. 말없이 따뜻한 인사를 건넸어요."}
+     reflection:"카페에서 미소 지었더니 상대도 웃어줬어요. 말없이 따뜻한 인사를 건넸어요.",
+     next:"길게 대화하지 않아도 괜찮아요. 외국 학생에게 짧게 인사하거나 한 마디만 건네보세요."}
 });
 const owns = (obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 const validId = id=>Number.isInteger(Number(id)) && !!REWARDS[Number(id)];
