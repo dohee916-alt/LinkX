@@ -203,7 +203,7 @@ async function initDepartureEyes(){
   return out;
  }
  const frames=[],add=(duration,fn)=>{const n=Math.max(2,Math.round(duration/16));for(let i=1;i<=n;i++)frames.push({at:(frames.at(-1)?.at||0)+duration/n,p:fn(i/n)})};
- add(48,t=>mix(open,half,t));add(64,close);add(64,()=>closed);add(96,t=>close(1-t));add(48,t=>mix(half,open,t));
+ add(24,t=>mix(open,half,t));add(32,close);add(32,()=>closed);add(64,t=>close(1-t));add(40,t=>mix(half,open,t));
  const total=frames.at(-1).at;
  function paint(p){ctx.putImageData(p,X,Y)}
  paint(open);halfImage.after(layer);original.style.display='none';halfImage.style.display='none';

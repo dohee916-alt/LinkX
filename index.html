@@ -280,7 +280,7 @@ function choose(item){
   selected=item;title.textContent=g+' / '+n;highlight(g,k);note.textContent='';
   const special=[R,M,F].includes(p)&&!guidedText&&!guidedCertify;
   const url=p?([R,M,F].includes(p)?p:p+k):'';
-  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-home-halo-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-figma-unified-20261201':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-supplied-20261201':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-slide-20261201':'v=departure-lid-soft-sparks-v2-20261201'):url;
+  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-home-halo-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-figma-unified-20261201':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-supplied-20261201':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-slide-20261201':'v=departure-float-20261201'):url;
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}

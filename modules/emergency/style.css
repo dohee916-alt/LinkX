@@ -325,3 +325,8 @@
 @keyframes lx-depart-twinkle { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 35% { opacity: 1; transform: scale(1.15) rotate(20deg); } 60% { opacity: .85; transform: scale(.9) rotate(35deg); } }
 .lx-emergency #ending-character{will-change:transform}
 @media(prefers-reduced-motion:reduce){.lx-departure .lx-depart-spark{animation:none;opacity:.65}}
+
+/* Departure character alone floats; rings, sparkles and text retain their anchors. */
+.lx-departure .lx-depart-character{animation:lx-depart-float 4.2s ease-in-out infinite}
+@keyframes lx-depart-float{0%,100%{translate:0 0;rotate:0deg}25%{translate:1.5px -4px;rotate:1deg}50%{translate:0 -7px;rotate:0deg}75%{translate:-1.5px -3px;rotate:-1deg}}
+@media(prefers-reduced-motion:reduce){.lx-departure .lx-depart-character{animation:none}}
