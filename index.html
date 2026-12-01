@@ -158,7 +158,14 @@ function routeTransition(url,prepare,sidebar=false){
         const zoom=(body,from,to)=>body.animate([{scale:from},{scale:to}],options);
         const fade=(frame,from,to)=>frame.animate([{opacity:from},{opacity:to}],options);
         // Keep the bottom scene opaque throughout so no white exhibit background can show.
-        const animations=[zoom(outBody,1,skyEnter?2.9:.35),zoom(inBody,skyEnter?.35:2.9,1),skyEnter?fade(next,0,1):fade(old,1,0)];
+        const skyLayer=skyEnter?inBody:outBody;
+        // Feather the expanding sky itself rather than exposing its rectangular edges.
+        const maskFrames=[
+          {maskImage:'radial-gradient(ellipse at 50% 43%,#000 0%,transparent 70%)',maskSize:'100% 100%',maskPosition:'center',maskRepeat:'no-repeat'},
+          {maskImage:'radial-gradient(ellipse at 50% 43%,#000 0%,transparent 70%)',maskSize:'340% 340%',maskPosition:'center',maskRepeat:'no-repeat'}
+        ];
+        const feather=skyLayer.animate(skyEnter?maskFrames:maskFrames.slice().reverse(),options);
+        const animations=[zoom(outBody,1,skyEnter?2.9:.72),zoom(inBody,skyEnter?.72:2.9,1),skyEnter?fade(next,0,1):fade(old,1,0),feather];
         const cleanup=()=>{animations.forEach(a=>a.cancel());restore.forEach(fn=>fn());outBody.style.transformOrigin=previousOrigin;inBody.style.transformOrigin=nextOrigin;};
         Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
           cleanup();
