@@ -60,7 +60,7 @@ function launchSplash(){
   overlay.id='splashOverlay';overlay.title='스플래시';overlay.style.transform=phone.style.transform;
   splashOverlay=overlay;phone.style.pointerEvents='none';
   let ended=false,ready=false,fading=false;
-  const homeUrl='modules/main/index.html?stage=first&v=home-real-typing-20261201-1805';
+  const homeUrl='modules/main/index.html?stage=first&v=home-light-fast-20261201-1810';
   function finish(){
     if(run!==splashRun||!ended||!ready||fading)return;
     fading=true;
@@ -106,7 +106,7 @@ function cancelRoute(){
   phone.style.pointerEvents='';phone.style.opacity='';phone.style.zIndex='';
 }
 function routeTransition(url,prepare,sidebar=false){
-  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-real-typing-20261201-1805');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-slide-20261201');url=target.href;}
+  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-light-fast-20261201-1810');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-slide-20261201');url=target.href;}
   cancelRoute();
   const seq=routeSeq;routeBusy=true;
   if(!sidebar&&matchMedia('(prefers-reduced-motion: reduce)').matches){if(prepare)prepare();phone.src=url;routeBusy=false;return;}
@@ -144,7 +144,20 @@ function routeTransition(url,prepare,sidebar=false){
   if(sidebar)begin();else routeTimer=setTimeout(begin,70);
 }
 function modulePath(url){try{return new URL(url,location.href).pathname.match(/\/modules\/([^/]+)\//)?.[1]||''}catch{return ''}}
+function wireHomeSpeech(win){
+  try{
+    if(modulePath(win.location.href)!=='main'||win.__lxHomeSpeechAdjusted)return;
+    const d=win.document,p=d.getElementById('phone'),speech=d.getElementById('blinkySpeechLive');
+    if(!p||!speech)return;
+    win.__lxHomeSpeechAdjusted=true;
+    speech.style.setProperty('font-weight','400','important');
+    speech.style.setProperty('color','#E0D7FC','important');
+    const original=win.setTimeout;
+    win.setTimeout=function(fn,delay,...args){return original.call(win,fn,typeof fn==='function'&&fn.name==='type'?(delay===125?75:delay===180?110:delay):delay,...args)};
+  }catch{}
+}
 function wireRoute(win){
+  wireHomeSpeech(win);
   try{const d=win.document;if(d.head&&!d.querySelector('#lx-exhibit-hide-status')){const style=d.createElement('style');style.id='lx-exhibit-hide-status';style.textContent='.lx-unified-status,.statusbar,.status-bar,.statusBar,.ios-status-bar,[data-asset="statusBar"]{visibility:hidden!important;opacity:0!important}';d.head.append(style)}}catch{}
 
   try{
@@ -188,7 +201,7 @@ function choose(item){
   selected=item;title.textContent=g+' / '+n;highlight(g,k);note.textContent='';
   const special=[R,M,F].includes(p)&&!guidedText&&!guidedCertify;
   const url=p?([R,M,F].includes(p)?p:p+k):'';
-  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-14f6320':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-align-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-real-typing-20261201-1805':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-revised-20261124-02':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-slide-20261201':'v=ready-center11'):url;
+  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-14f6320':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-align-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-light-fast-20261201-1810':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-revised-20261124-02':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-slide-20261201':'v=ready-center11'):url;
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
