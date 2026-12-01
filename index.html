@@ -107,6 +107,10 @@ function cancelRoute(){
 }
 function routeTransition(url,prepare,sidebar=false){
   const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-embedded-ibm-timing-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-slide-20261201');url=target.href;}
+  const sourceUrl=new URL(phone.contentWindow.location.href,location.href);
+  const fromModule=modulePath(sourceUrl.href),toModule=modulePath(target.href);
+  const skyEnter=!sidebar&&fromModule==='mission'&&toModule==='reward'&&target.searchParams.get('from')==='mission';
+  const skyExit=!sidebar&&fromModule==='reward'&&sourceUrl.searchParams.get('from')==='mission'&&toModule==='mission'&&target.searchParams.get('view')==='reward-3';
   cancelRoute();
   const seq=routeSeq;routeBusy=true;
   if(!sidebar&&matchMedia('(prefers-reduced-motion: reduce)').matches){if(prepare)prepare();phone.src=url;routeBusy=false;return;}
@@ -132,6 +136,28 @@ function routeTransition(url,prepare,sidebar=false){
         routeBusy=false;onPhoneLoad();return;
       }
       onPhoneLoad();
+      if(skyEnter||skyExit){
+        // Keep both actual phone viewports fixed and clipped; zoom their contents only.
+        const options={duration:1050,easing:'cubic-bezier(.45,.02,.18,1)',fill:'both'};
+        const outBody=old.contentDocument.body,inBody=next.contentDocument.body;
+        const previousOrigin=outBody.style.transformOrigin,nextOrigin=inBody.style.transformOrigin;
+        outBody.style.transformOrigin=inBody.style.transformOrigin='50% 43%';
+        old.classList.remove('lx-route-previous');
+        next.classList.remove('lx-route-in','lx-route-show');
+        old.style.zIndex=skyExit?'3':'2';next.style.zIndex=skyExit?'2':'3';
+        next.style.opacity='1';
+        const zoom=(body,from,to)=>body.animate([{scale:from},{scale:to}],options);
+        const fade=(frame,from,to)=>frame.animate([{opacity:from},{opacity:to}],options);
+        const animations=[zoom(outBody,1,skyEnter?2.9:.35),zoom(inBody,skyEnter?.35:2.9,1),fade(old,1,0),fade(next,0,1)];
+        Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+          if(seq!==routeSeq)return;
+          animations.forEach(a=>a.cancel());
+          outBody.style.transformOrigin=previousOrigin;inBody.style.transformOrigin=nextOrigin;
+          old.remove();routePrevious=null;
+          next.style.opacity='';next.style.zIndex='';next.style.pointerEvents='';routeBusy=false;
+        });
+        return;
+      }
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         if(seq!==routeSeq)return;
         next.style.opacity='';next.classList.add('lx-route-show');
