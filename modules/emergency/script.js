@@ -33,7 +33,7 @@ function popEmergencyActor(el){
  layer.animate([{transform:'scale(1,1)'},{transform:'scale(1.008)',offset:.3},{transform:'scale(.996)',offset:.65},{transform:'scale(1,1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 
-const ACTOR_EXIT_MS=920,ACTOR_ENTER_AT=920,ACTOR_SETTLE_MS=2450;
+const ACTOR_EXIT_MS=1350,ACTOR_ENTER_AT=1350,ACTOR_SETTLE_MS=2880;
 const actorClamp=t=>Math.max(0,Math.min(1,t));
 const actorEase=t=>{t=actorClamp(t);return t*t*(3-2*t)};
 const actorMix=(a,b,t)=>a+(b-a)*t;
@@ -67,8 +67,10 @@ function updateActor(now){
   const from=actorTransit?.from||first||{x:97.07,y:by-180,angle:-52.2039};
   if(t<ACTOR_EXIT_MS&&actorTransit?.visible){
    const p=actorEase(t/ACTOR_EXIT_MS);
-   // A small countermovement, then an upward swooping exit. The lean follows the acceleration.
-   goal={x:actorBezier(from.x,from.x+12,-80,-170,p),y:from.y+5*Math.sin(Math.PI*p),angle:from.angle,sx:1,sy:1};
+   // Continue the resting bob into a gently accelerating, downward-curving drift offscreen.
+   const u=actorClamp(t/ACTOR_EXIT_MS), drift=u*u*(2-u);
+   const bob=4.5*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u);
+   goal={x:actorMix(from.x,-160,drift),y:from.y+25*drift+bob,angle:from.angle-9*Math.sin(Math.PI*u)+5*drift,sx:1,sy:1};
   }else goal=null;
   if(t>=ACTOR_ENTER_AT){
    entryVisible=true;
