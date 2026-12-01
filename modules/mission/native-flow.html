@@ -410,6 +410,11 @@ body,#stage,.screen,.btn,button{font-family:var(--figma-font)}
 /* Center the visible glyphs, excluding the trailing tracking space. Fixed line box shared by every reward phase. */
 #rewardHead #rewardKicker,#detailOverlay #detailKicker{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;height:15px;line-height:15px!important;padding-left:8.8px;margin:0;text-align:center;white-space:nowrap}
 #rewardHead #rewardKicker{position:absolute;left:0;top:0}
+/* Initial reward: optical axis correction from the exhibited screen capture. */
+#rewardFrame[data-phase="star"] #rewardHead{left:5.5px!important}
+#rewardFrame[data-phase="star"] #rewardSymbol{left:33.5px!important}
+#rewardFrame[data-phase="star"] #rewardHint{left:33.5px!important}
+#rewardFrame[data-phase="star"] #rewardKicker{padding-left:9.8px}
 #rewardHead h1{top:23px!important;font:700 30px/38px "IBM Plex Sans KR",sans-serif!important;color:#f8f3e6!important}
 #rewardSymbol{left:28px;top:204px;width:334px;height:248px;transform:none!important}
 #rewardSymbol #ribbonBadge{position:absolute!important;left:94px!important;top:57px!important;width:150px!important;height:138px!important;opacity:0;z-index:3!important;filter:none!important;transition:opacity .26s ease-out!important;overflow:visible}
@@ -740,7 +745,7 @@ function clearJobs(){
  }
 }
 function pad(n){return String(n).padStart(2,'0')}
-function stateUI(){ $('stateFlag').textContent='state: '+state.mode+' / step '+state.step+' / '+state.phase;
+function stateUI(){ $('rewardFrame').dataset.phase=state.phase; $('stateFlag').textContent='state: '+state.mode+' / step '+state.step+' / '+state.phase;
  document.querySelectorAll('#panel [data-go]').forEach(b=>b.classList.toggle('selected',b.dataset.go===state.mode&&(!b.dataset.step||+b.dataset.step===state.step))); }
 function activate(name){Object.entries(screens).forEach(([k,el])=>{el.classList.toggle('active',k===name);el.setAttribute('aria-hidden',k===name?'false':'true')});state.mode=name;stateUI()}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');delay(1500,()=>t.classList.remove('show'))}
