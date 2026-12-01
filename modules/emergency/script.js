@@ -30,7 +30,7 @@ let arrivalPopped=false,chatPopped=false;
 function popEmergencyActor(el){
  if(reduceMotion.matches)return;
  const layer=el?.querySelector('.lx-actor-pop');if(!layer)return;
- layer.animate([{transform:'scale(1,1)'},{transform:'scale(1.05,.95)',offset:.3},{transform:'scale(.985,1.02)',offset:.65},{transform:'scale(1,1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
+ layer.animate([{transform:'scale(1,1)'},{transform:'scale(1.008)',offset:.3},{transform:'scale(.996)',offset:.65},{transform:'scale(1,1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 
 const ACTOR_EXIT_MS=920,ACTOR_ENTER_AT=850,ACTOR_SETTLE_MS=2450;
@@ -57,9 +57,9 @@ function updateActor(now){
  // A1 board eye anchor relative to the ready button; original head and tail direction.
  const tx=bx+103,ty=by-28;
  if(!actorAttached&&goal&&!still){
-  goal.x+=1.8*Math.sin(now/1090);
-  goal.y+=3.8*Math.sin(now/730)+.9*Math.sin(now/370);
-  goal.angle+=2.5*Math.sin(now/970+.6);
+  goal.x+=.8*Math.sin(now/1090);
+  goal.y+=2.3*Math.sin(now/730)+.3*Math.sin(now/370);
+  goal.angle+=.8*Math.sin(now/970+.6);
  }
  if(actorAttached){
   const elapsed=actorTransit?Math.max(0,now-actorTransit.start):ACTOR_SETTLE_MS;
@@ -68,7 +68,7 @@ function updateActor(now){
   if(t<ACTOR_EXIT_MS){
    const p=actorEase(t/ACTOR_EXIT_MS);
    // A small countermovement, then an upward swooping exit. The lean follows the acceleration.
-   goal={x:actorBezier(from.x,from.x+36,from.x-88,-158,p),y:actorBezier(from.y,from.y+14,from.y-78,from.y-39,p),angle:from.angle+13*Math.sin(2*Math.PI*p)-20*p,sx:1+.018*Math.sin(Math.PI*p),sy:1-.022*Math.sin(Math.PI*p)};
+   goal={x:actorBezier(from.x,from.x+36,from.x-88,-158,p),y:actorBezier(from.y,from.y+14,from.y-78,from.y-39,p),angle:from.angle+13*Math.sin(2*Math.PI*p)-20*p,sx:1+.008*Math.sin(Math.PI*p),sy:1+.008*Math.sin(Math.PI*p)};
   }else goal=null;
   if(t>=ACTOR_ENTER_AT){
    entryVisible=true;
@@ -81,21 +81,19 @@ function updateActor(now){
     dx=actorBezier(edge,edge*.76,58,-7,q);
     dy=actorBezier(32,-58,-38,5,q);
     tilt=actorBezier(17,27,-12,-5,q);
-    sx=1+.025*Math.sin(Math.PI*q);
-    sy=1-.018*Math.sin(Math.PI*q);
+    sx=sy=1+.008*Math.sin(Math.PI*q);
    }else{
     const q=actorEase((p-.78)/.22);
     dx=actorMix(-7,0,q);
     dy=actorMix(5,0,q)-5*Math.sin(Math.PI*q);
     tilt=actorMix(-5,0,q)+3*Math.sin(Math.PI*q);
-    sx=1-.018*Math.sin(Math.PI*q);
-    sy=1+.025*Math.sin(Math.PI*q);
+    sx=sy=1-.006*Math.sin(Math.PI*q);
    }
    if(p>=1&&!still){
     const rest=Math.max(0,t-ACTOR_SETTLE_MS),ramp=1-Math.exp(-rest/550);
-    dx+=1.7*ramp*Math.sin(rest/1180);
-    dy+=3.5*ramp*Math.sin(rest/780);
-    tilt+=2.2*ramp*Math.sin(rest/1060+.45);
+    dx+=.8*ramp*Math.sin(rest/1180);
+    dy+=2.5*ramp*Math.sin(rest/780);
+    tilt+=.8*ramp*Math.sin(rest/1060+.45);
    }
   }
  }
