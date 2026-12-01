@@ -361,30 +361,12 @@ function cleanEyeBacking(ctx,w,h){
 async function removeBlueEyeBacking(el){
  await el.decode();const w=el.naturalWidth,h=el.naturalHeight,c=canvas(w,h),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(el,0,0);cleanEyeBacking(ctx,w,h);el.src=c.toDataURL('image/png');await el.decode();
 }
-async function prepare(el){
- await el.decode();await closed.decode();
- const w=el.naturalWidth,h=el.naturalHeight,c=canvas(w,h),ctx=c.getContext('2d');
- ctx.drawImage(el,0,0);
- const k=w/1140,patch=canvas(w,h),p=patch.getContext('2d');
- p.setTransform(k*1.28,0,0,k*1.28,k*83,k*153);p.drawImage(closed,0,0);
- const original=ctx.getImageData(0,0,w,h),pd=p.getImageData(0,0,w,h),out=ctx.getImageData(0,0,w,h);
- // Replace the entire eye, including lash and transparent open-eye backing, with the original closed-eye pixels.
- for(const [cx,cy,rx,ry] of [[386,459,94,83],[550,420,55,67]]){
-  for(let y=Math.max(0,Math.floor((cy-ry)*k));y<Math.min(h,Math.ceil((cy+ry)*k));y++)for(let x=Math.max(0,Math.floor((cx-rx)*k));x<Math.min(w,Math.ceil((cx+rx)*k));x++){
-   const rr=Math.hypot((x/k-cx)/rx,(y/k-cy)/ry),i=(y*w+x)*4;
-   const a=Math.max(0,Math.min(1,(1-rr)/.13));
-   if(!a||pd.data[i+3]<8)continue;
-   for(let q=0;q<4;q++)out.data[i+q]=Math.round(original.data[i+q]*(1-a)+pd.data[i+q]*a);
-  }
- }
- ctx.putImageData(out,0,0);
- return [c.toDataURL('image/png')];
-}
-
+async function prepare(el){await el.decode();await closed.decode();const w=el.naturalWidth,h=el.naturalHeight;const c=canvas(w,h),ctx=c.getContext('2d');ctx.drawImage(el,0,0);const original=ctx.getImageData(0,0,w,h);const patch=canvas(w,h),p=patch.getContext('2d');const k=w/1140; p.setTransform(k*1.28,0,0,k*1.28,k*83,k*153);p.drawImage(closed,0,0);const pd=p.getImageData(0,0,w,h),out=ctx.getImageData(0,0,w,h);
+for(const [cx,cy,rx,ry] of [[386,459,76,66],[550,420,42,53]]){const x0=Math.max(0,Math.floor((cx-rx)*k)),x1=Math.min(w,Math.ceil((cx+rx)*k)),y0=Math.max(0,Math.floor((cy-ry)*k)),y1=Math.min(h,Math.ceil((cy+ry)*k));let dr=0,dg=0,db=0,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const r=Math.hypot((x/k-cx)/rx,(y/k-cy)/ry),i=(y*w+x)*4;if(r>.78&&r<.99&&original.data[i+3]>230&&pd.data[i+3]>230&&original.data[i+2]>original.data[i]&&pd.data[i+2]>pd.data[i]&&original.data[i]>110&&pd.data[i]>110){dr+=original.data[i]-pd.data[i];dg+=original.data[i+1]-pd.data[i+1];db+=original.data[i+2]-pd.data[i+2];n++}}for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const r=Math.hypot((x/k-cx)/rx,(y/k-cy)/ry),i=(y*w+x)*4;let a=Math.max(0,Math.min(1,(1-r)/.20))*Math.min(1,pd.data[i+3]/230);if(!a)continue;for(let j=0;j<3;j++){const shift=(n?[dr,dg,db][j]/n:0);const v=pd.data[i+j];out.data[i+j]=original.data[i+j]*(1-a)+Math.max(0,Math.min(255,v+shift*(v>235?.15:1)))*a;}}}ctx.putImageData(out,0,0);return [c.toDataURL('image/png')]}
 const phone=document.getElementById('phone'),active=[],reduced=matchMedia('(prefers-reduced-motion: reduce)');let timer,raf;
 function reset(){clearTimeout(timer);cancelAnimationFrame(raf);for(const a of active)a.el.src=a.open;}
 function loop(delay){clearTimeout(timer);if(reduced.matches||document.hidden)return;timer=setTimeout(()=>{const a=active.find(a=>a.el.id===(phone.dataset.stage==='second'?'mascotSecond':'mascot'));if(!a){loop(300);return}a.el.src=a.frames[0];timer=setTimeout(()=>{a.el.src=a.open;loop(1800+Math.random()*1700)},165)},delay)}
-async function init(){const a=document.getElementById('mascot');const cap=a.cloneNode();cap.id='firstFixedCaption';cap.style.cssText=a.style.cssText+';z-index:6;clip-path:inset(16% 0 76% 55%);filter:url(#firstCaptionTint);';a.after(cap);a.style.clipPath='polygon(0 0,100% 0,100% 16%,55% 16%,55% 24%,100% 24%,100% 100%,0 100%)';a.style.filter='none';try{for(const id of ['mascot','mascotSecond']){const el=document.getElementById(id);await removeBlueEyeBacking(el);const open=el.src;const frames=await prepare(el);await Promise.all(frames.map(src=>{const im=new Image();im.src=src;return im.decode()}));active.push({el,open,frames})}loop(3450)}catch(e){console.warn('Blinky blink preparation failed',e)}}
+async function init(){const a=document.getElementById('mascot');const cap=a.cloneNode();cap.id='firstFixedCaption';cap.style.cssText=a.style.cssText+';z-index:6;clip-path:inset(16% 0 76% 55%);filter:url(#firstCaptionTint);';a.after(cap);a.style.clipPath='polygon(0 0,100% 0,100% 16%,55% 16%,55% 24%,100% 24%,100% 100%,0 100%)';a.style.filter='none';try{for(const id of ['mascot','mascotSecond']){const el=document.getElementById(id);const frames=await prepare(el);await removeBlueEyeBacking(el);const open=el.src;await Promise.all(frames.map(src=>{const im=new Image();im.src=src;return im.decode()}));active.push({el,open,frames})}loop(3450)}catch(e){console.warn('Blinky blink preparation failed',e)}}
 new MutationObserver(()=>{reset();for(const a of active){a.el.style.animation='none';void a.el.offsetWidth;a.el.style.animation=''}loop(3450)}).observe(phone,{attributes:true,attributeFilter:['data-stage']});document.addEventListener('visibilitychange',()=>{reset();if(!document.hidden)loop(1800)});reduced.addEventListener('change',()=>{reset();loop(1800)});init();
 })();
 </script><style>
