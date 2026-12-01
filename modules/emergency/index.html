@@ -147,12 +147,22 @@ if(raster){const cv=b.querySelector('canvas'),ctx=cv.getContext('2d');let last=n
 return true};if(!mount()){const o=new MutationObserver(()=>{if(mount())o.disconnect()});o.observe(document.body,{childList:true,subtree:true})}
 })();</script></main><script type="module" src="script.js?v=absolute-deadline-20261201"></script><script type="module" src="actor-eyes.js?v=far-eye-fixed-20261201b"></script><style>
 .lx-emergency #confirm {
-  background: #35428B;
+  background: transparent;
   backdrop-filter: none;
 }
 
 .lx-emergency #confirm::before {
   display: none;
+}
+
+.lx-emergency:has(> #confirm:not([hidden]))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(53,66,138,.7);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 19;
 }
 
 .lx-emergency #confirm .lx-confirm-card
