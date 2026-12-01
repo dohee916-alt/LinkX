@@ -161,7 +161,7 @@ button:focus-visible{outline:2px solid #fbe68e;outline-offset:3px}
 .lx-primary{align-self:stretch;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0;
   border:1px solid #E0D7FC;background:linear-gradient(90deg,#E0D7FC,#C9ABE5);box-shadow:inset 0 0 7.28px #F8F3E6,0 0 16px rgba(201,171,229,.45);
   color:#352897;font-size:15px;line-height:23px;font-weight:600;transition:transform 100ms}
-.lx-primary--page{background:linear-gradient(90deg,#C9ABE5,#E0D7FC)}
+/* M08–M12 buttons follow Figma: #E0D7FC (left, light) → #C9ABE5 (right, deep), same as the popup */
 .lx-primary:active,.lx-text-btn:active{transform:scale(.97)}
 .lx-primary:focus-visible,.lx-text-btn:focus-visible{outline:2px solid #fbe68e;outline-offset:3px}
 .lx-text-btn{align-self:stretch;height:40px;border:0;background:none;color:#F8F3E6;font-size:14px;line-height:22px;font-weight:500}
