@@ -26,6 +26,13 @@ function syncChatMask(){
  chat.dataset.nearBottom=String(!!last&&last.getBoundingClientRect().bottom>bounds.bottom+1);
 }
 let actorAttached=false,actorTransit=null,actorPosition=null;
+let arrivalPopped=false,chatPopped=false;
+function popEmergencyActor(el){
+ if(reduceMotion.matches)return;
+ const layer=el?.querySelector('.lx-actor-pop');if(!layer)return;
+ layer.animate([{transform:'scale(1,1)'},{transform:'scale(1.05,.95)',offset:.3},{transform:'scale(.985,1.02)',offset:.65},{transform:'scale(1,1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+
 const ACTOR_EXIT_MS=920,ACTOR_ENTER_AT=850,ACTOR_SETTLE_MS=2450;
 const actorClamp=t=>Math.max(0,Math.min(1,t));
 const actorEase=t=>{t=actorClamp(t);return t*t*(3-2*t)};
@@ -95,11 +102,13 @@ function updateActor(now){
  if(goal){
   actorPosition={...goal};
   actor.hidden=false;
+  if(!chatPopped){chatPopped=true;popEmergencyActor(actor)}
   actor.style.opacity=".95";
   actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15}px,0) rotate(${goal.angle}deg) scale(${-(goal.sx||1)},${goal.sy||1})`;
  }else actor.hidden=true;
  // Rotate around the eye landmark so the filled-eye asset matches the A1 pose.
  end.hidden=!entryVisible;
+ if(entryVisible&&!arrivalPopped&&Math.abs(dx)<12){arrivalPopped=true;popEmergencyActor(end)}
  end.style.opacity=".95";
  end.style.transform=`translate3d(${tx+dx}px,${ty+dy}px,0) rotate(${36+tilt}deg) scale(${sx},${sy}) translate(-59.22px,-48.3px)`;
 }
@@ -218,7 +227,7 @@ input.addEventListener("beforeinput",e=>{if(autoDemo)e.preventDefault()});
 
 function generate(){if(state.timedOut||state.phase!=="chat")return;clearTimeout(timer);state.error=null;pending=true;render();timer=setTimeout(()=>{pending=false;const forced=query.get("error");if(forced&&errors[forced]&&!state.errorShown&&state.turn>=Number(query.get("errorTurn")||2)){state.errorShown=true;state.error=forced;render();return}const result=direct()?responseOptions(state.messages.filter(m=>m.role==="user").at(-1)?.text||"",state.messages):null;if(result&&!result.options){state.invalidInput=result.intent;state.error="response";render();return}state.invalidInput=false;if(result)state.lastIntent=result.intent;const opts=result?.options||null;const text=opts?(opts.find(t=>!state.messages.some(m=>m.text===t))||opts[0]):(replies[Math.min(state.turn-1,1)]||replies[0]);const m={role:"ai",text};if(opts||state.turn===1){m.versions=[text];m.version=0;if(opts)m.options=[text,...opts.filter(t=>t!==text)]}newRow=state.messages.length;state.messages.push(m);render();if(!direct()){if(state.turn>=exampleUser.length){clearTimeout(finalTimer);finalTimer=setTimeout(showFinalLoading,reading(text));}else scheduleDemo(reading(text));}},direct()?2000:AUTO_REPLY_PAUSE)}
 function send(){if(state.phase!=="chat"||state.timedOut)return;clearTimeout(demoTimer);typing=false;if(pending){stopDemo();clearTimeout(timer);pending=false;render();return}const text=input.value.trim();if(!text)return;input.value="";resizeComposer();if(!state.messages.length){clearTimeout(greetingTimer);state.messages.push({role:"ai",text:greeting})}state.invalidInput=false;state.messages.push({role:"user",text});state.turn++;generate()}
-function departure(){$("diamond-glow").hidden=true;clearTimeout(timer);pending=false;state.phase="departure";$("chat-character").hidden=true;root.classList.remove("is-transition");root.classList.add("is-departure");for(const id of ["chat","ready-area","composer"])$(id).hidden=true;$("departure").hidden=false;$("departure-title").textContent=["unsafe","boundary","decline"].includes(state.lastIntent)?"오늘은 여기까지!":state.departureReason==="timeout"?"이제 진짜 가보자":"잘 다녀와!";if(["unsafe","boundary","decline"].includes(state.lastIntent)){$("departure").querySelector("p").textContent="네가 준비됐을 때 다시 시작하자."}clearTimeout(departureTimer);preserve()}
+function departure(){requestAnimationFrame(()=>popEmergencyActor(document.getElementById('departure')));$("diamond-glow").hidden=true;clearTimeout(timer);pending=false;state.phase="departure";$("chat-character").hidden=true;root.classList.remove("is-transition");root.classList.add("is-departure");for(const id of ["chat","ready-area","composer"])$(id).hidden=true;$("departure").hidden=false;$("departure-title").textContent=["unsafe","boundary","decline"].includes(state.lastIntent)?"오늘은 여기까지!":state.departureReason==="timeout"?"이제 진짜 가보자":"잘 다녀와!";if(["unsafe","boundary","decline"].includes(state.lastIntent)){$("departure").querySelector("p").textContent="네가 준비됐을 때 다시 시작하자."}clearTimeout(departureTimer);preserve()}
 function positionAt(now=Date.now()){return TRAVEL*Math.min(1,Math.max(0,(now-state.startedAt)/DURATION))}
 let readyAnimation=null,finishDeadline=null;function setReadyX(x){$("ready-motion").style.transform="translate3d("+x+"px,0,0)"}
 function tick(){if(state.phase!=="chat")return;clearTimeout(finalTimer);clearTimeout(finishDeadline);const remaining=DURATION-(Date.now()-state.startedAt);finishDeadline=setTimeout(finishTimer,Math.max(0,remaining));if(direct()){if(remaining<=FINAL_LEAD)showFinal();else finalTimer=setTimeout(()=>{if(!input.value.trim()&&!pending)showFinal()},remaining-FINAL_LEAD);}const x=positionAt();setReadyX(x);if(x>=TRAVEL){finishTimer();return}readyAnimation=$("ready-motion").animate([{transform:"translate3d("+x+"px,0,0)"},{transform:"translate3d("+TRAVEL+"px,0,0)"}],{duration:DURATION*(1-x/TRAVEL),easing:"linear",fill:"forwards"});readyAnimation.onfinish=finishTimer}

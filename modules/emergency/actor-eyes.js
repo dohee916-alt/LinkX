@@ -114,8 +114,8 @@ async function init(){
  endingDisplay.className='actor-eye-animation';endingDisplay.setAttribute('aria-hidden','true');endingDisplay.style.cssText=display.style.cssText;
  function paint(p){ctx.putImageData(p,0,0);endingCtx.putImageData(p,0,0)}
  function visible(){return !actor.hidden||(endingActor&&!endingActor.hidden)}
- paint(open);actor.append(display);original.style.display='none';
- if(endingActor&&endingOriginal){endingActor.append(endingDisplay);endingOriginal.style.display='none';}
+ paint(open);actor.querySelector('.lx-actor-squish').append(display);original.style.display='none';
+ if(endingActor&&endingOriginal){endingActor.querySelector('.lx-actor-squish').append(endingDisplay);endingOriginal.style.display='none';}
  let timer=0,raf=0;
  function reset(){clearTimeout(timer);cancelAnimationFrame(raf);paint(open)}
  function schedule(delay=1400+Math.random()*1300){

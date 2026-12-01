@@ -327,6 +327,17 @@
 @media(prefers-reduced-motion:reduce){.lx-departure .lx-depart-spark{animation:none;opacity:.65}}
 
 /* Departure character alone floats; rings, sparkles and text retain their anchors. */
-.lx-departure .lx-depart-character{animation:lx-depart-float 4.2s ease-in-out infinite}
+.lx-departure .lx-depart-character{animation:none}
 @keyframes lx-depart-float{0%,100%{translate:0 0;rotate:0deg}25%{translate:1.5px -4px;rotate:1deg}50%{translate:0 -7px;rotate:0deg}75%{translate:-1.5px -3px;rotate:-1deg}}
 @media(prefers-reduced-motion:reduce){.lx-departure .lx-depart-character{animation:none}}
+
+/* Roleplay's independent pop and elastic breathing layers. Position/rotation remains on the original outer actor. */
+.lx-emergency .lx-actor-pop,.lx-emergency .lx-actor-squish{position:absolute;inset:0;transform-origin:50% 88%;pointer-events:none}
+.lx-emergency .lx-actor-squish{animation:lx-roleplay-squish 3.2s ease-in-out infinite}
+@keyframes lx-roleplay-squish{0%,100%{transform:scale(1.035,.965)}25%{transform:scale(.985,1.02)}50%{transform:scale(1,1)}75%{transform:scale(.99,1.012)}}
+/* Figma placement on the wrapper; float and squash operate in local image coordinates. */
+.lx-departure .lx-depart-rig{position:absolute;width:311px;height:405px;left:-72.8382568px;top:-47.8635254px;transform-origin:0 0;transform:rotate(-13.025112deg);pointer-events:none;animation:lx-depart-hover 3.2s ease-in-out infinite}
+.lx-departure .lx-depart-rig .lx-depart-character{position:absolute;inset:0;width:100%;height:100%;transform:none;animation:none;object-fit:cover;filter:saturate(.83)}
+.lx-departure .lx-depart-rig .lx-actor-squish{animation:lx-roleplay-squish 3.2s ease-in-out infinite}
+@keyframes lx-depart-hover{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@media(prefers-reduced-motion:reduce){.lx-emergency .lx-actor-squish,.lx-departure .lx-depart-rig,.lx-departure .lx-depart-rig .lx-actor-squish{animation:none}}
