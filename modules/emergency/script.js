@@ -209,7 +209,7 @@ function typingFrames(text){
  }return frames;
 }
 function scheduleDemo(delay=520){
- if(!autoDemo||demoCancelled||state.phase!=="chat"||state.timedOut||state.error||pending||state.turn>=exampleUser.length)return;
+ if(!autoDemo||demoCancelled||state.phase!=="chat"||state.timedOut||state.error||pending||state.turn>=exampleUser.length||!$("confirm").hidden)return;
  clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);
  demoTimer=setTimeout(()=>{
   if(demoCancelled||state.phase!=="chat"||state.timedOut||state.error||pending||!$("confirm").hidden)return;
@@ -218,7 +218,7 @@ function scheduleDemo(delay=520){
   typing=true;demoKeyboardVisible=true;keyboardLayout();
   const started=performance.now();
   function frame(now){
-   if(!typing||demoCancelled||state.phase!=="chat"||state.timedOut)return;
+   if(!typing||demoCancelled||state.phase!=="chat"||state.timedOut||!$("confirm").hidden)return;
    const progress=Math.min(1,(now-started)/duration);
    const idx=Math.min(strokes.length-1,Math.floor(progress*strokes.length));
    if(idx!==previous){
@@ -230,7 +230,7 @@ function scheduleDemo(delay=520){
    }
    if(progress<1){demoFrame=requestAnimationFrame(frame);return}
    demoFrame=null;typing=false;demoTimer=setTimeout(()=>{
-    if(!demoCancelled&&state.phase==="chat"){demoKeyboardVisible=false;keyboardLayout();input.blur();send()}
+    if(!demoCancelled&&state.phase==="chat"&&$("confirm").hidden){demoKeyboardVisible=false;keyboardLayout();input.blur();send()}
    },SEND_PAUSE);
   }
   demoFrame=requestAnimationFrame(frame);
@@ -252,7 +252,7 @@ function showFinalLoading(){
  finalTimer=setTimeout(()=>{pending=false;showFinal()},FINAL_LOADING);
 }
 function showFinal(){if(state.phase!=="chat"||state.timedOut)return;$("confirm").hidden=true;clearTimeout(finalTimer);clearTimeout(finishDeadline);researchRetry=false;startActorArrival();stopDemo();input.value="";resizeComposer();state.timedOut=true;state.finalShownAt=Date.now();clearTimeout(timer);clearTimeout(greetingTimer);pending=false;state.error=null;newRow=state.messages.length;const finalText=state.lastIntent==="unsafe"||state.lastIntent==="boundary"||state.lastIntent==="decline"?"오늘은 여기까지 해도 괜찮아. 네가 편할 때 다시 도전하자.":replies[2];state.messages.push({role:"ai",text:finalText,final:true});input.blur();input.readOnly=true;if(!direct()){clearTimeout(finishDeadline);clearTimeout(finalTimer);const motion=$("ready-motion"),t=getComputedStyle(motion).transform;const x=t&&t!=="none"?new DOMMatrixReadOnly(t).m41:positionAt();if(readyAnimation){readyAnimation.onfinish=null;readyAnimation.cancel();readyAnimation=null}state.startedAt=Date.now()-DURATION;setReadyX(x);const settle=motion.animate([{transform:"translate3d("+x+"px,0,0)"},{transform:"translate3d("+TRAVEL+"px,0,0)"}],{duration:reduceMotion.matches?0:Math.max(250,Math.min(1000,(TRAVEL-x)*8)),easing:"ease-out",fill:"forwards"});readyAnimation=settle;settle.onfinish=()=>{setReadyX(TRAVEL);settle.cancel();if(readyAnimation===settle)readyAnimation=null};finalTimer=setTimeout(()=>ready("timeout"),FINAL_READ_HOLD)}render();requestAnimationFrame(()=>{chat.scrollTop=chat.scrollHeight;syncChatMask();positionCharacter()})}
-function finishTimer(){if(state.phase!=="chat"||state.timedOut)return;showFinal();if(direct())ready("timeout")}
+function finishTimer(){if(state.phase!=="chat"||state.timedOut)return;if(!$("confirm").hidden)return;showFinal();if(direct())ready("timeout")}
 // Close the keyboard first; start the button travel only after the layout has settled.
 async function waitForKeyboardDismissal(){
  input.blur();
@@ -314,7 +314,21 @@ async function ready(reason="manual"){
  playDiamond($("diamond-glow"),bx,by,departure);
 }
 function showGreeting(){if(state.phase!=="chat"||state.timedOut||state.messages.length)return;newRow=0;state.messages.push({role:"ai",text:greeting});render();scheduleDemo(FIRST_THOUGHT)}
-$("composer").addEventListener("submit",e=>{e.preventDefault();if(!autoDemo)send()});$("saved").onclick=()=>{const b=$("saved");if(b.classList.contains("lx-pressed"))return;b.classList.add("lx-pressed");setTimeout(()=>{b.classList.remove("lx-pressed");goSaved()},140)};$("back").onclick=()=>{$("confirm").hidden=false};$("continue").onclick=()=>{$("confirm").hidden=true;if(!isPreview&&Date.now()-state.startedAt>=DURATION){if(state.timedOut){if(Date.now()-(state.finalShownAt||0)>=FINAL_READ_HOLD)ready("timeout")}else finishTimer();return}scheduleDemo()};$("leave").onclick=home;$("ready").onclick=()=>ready("manual");$("returned").onclick=()=>{saveConversation({id:state.id,type:"emergency",messages:state.messages,title:state.messages.find(m=>m.role==="user")?.text||greeting});updateStore({emergencyDraft:null});location.href="../textmode/index.html?entry=certify&v=mission-certification-02"};
+$("composer").addEventListener("submit",e=>{e.preventDefault();if(!autoDemo)send()});$("saved").onclick=()=>{const b=$("saved");if(b.classList.contains("lx-pressed"))return;b.classList.add("lx-pressed");setTimeout(()=>{b.classList.remove("lx-pressed");goSaved()},140)};let pausedInput=false,pausedReply=false,pausedRetry=false,pausedGreeting=false;
+$("back").onclick=()=>{
+ if(!$("confirm").hidden)return;
+ $("confirm").hidden=false;
+ pausedInput=typing||demoKeyboardVisible;
+ pausedReply=pending;
+ pausedRetry=researchRetry;
+ pausedGreeting=state.messages.length===0;
+ clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);demoFrame=null;typing=false;
+ clearTimeout(timer);clearTimeout(greetingTimer);clearTimeout(finalTimer);
+ pending=false;researchRetry=false;clearKey();
+ // The existing draft and keyboard stay as they were; only the ready timer keeps running.
+};
+$("continue").onclick=()=>{
+ $("confirm").hidden=true;if(!isPreview&&Date.now()-state.startedAt>=DURATION){if(state.timedOut){if(Date.now()-(state.finalShownAt||0)>=FINAL_READ_HOLD)ready("timeout")}else finishTimer();return}if(pausedGreeting){showGreeting()}else if(pausedReply){generate()}else if(pausedRetry){regenerate(state.messages.length-1)}else if(state.turn>=exampleUser.length){finalTimer=setTimeout(showFinalLoading,520)}else{scheduleDemo(pausedInput?0:520)}pausedInput=pausedReply=pausedRetry=pausedGreeting=false;};$("leave").onclick=home;$("ready").onclick=()=>ready("manual");$("returned").onclick=()=>{saveConversation({id:state.id,type:"emergency",messages:state.messages,title:state.messages.find(m=>m.role==="user")?.text||greeting});updateStore({emergencyDraft:null});location.href="../textmode/index.html?entry=certify&v=mission-certification-02"};
 $("mic").onclick=()=>{if(autoDemo)return;beginManual();const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return;try{const s=new Speech();s.lang="ko-KR";s.onresult=e=>{input.value=e.results[0][0].transcript;input.dispatchEvent(new Event("input",{bubbles:true}))};s.onerror=()=>{};s.start()}catch{}};
 window.addEventListener("pagehide",preserve);chat.addEventListener("scroll",()=>{state.scroll=chat.scrollTop;syncChatMask();positionCharacter()},{passive:true});
 // Development-only preview states for Figma QA (not a visible production screen).
