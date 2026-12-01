@@ -5,8 +5,8 @@ let sortCloseTimer=null;let tab=q.get("tab")==="saved"?"saved":"emergency",sort=
 const demo=q.get("preview")!=="empty";
 const key="linkx:saved-demo-removed";
 let removed=[];try{removed=JSON.parse(sessionStorage.getItem(key)||"[]")}catch{}
-const raw=await fetch("./examples.json?v=sort10").then(r=>r.json()).catch(()=>({emergency:[],saved:[]}));
-for(const k of ["emergency","saved"])examples[k]=raw[k].map((r,i)=>{const [title,preview,date]=r.fields.map(f=>f.text);return {id:k+"-example-"+i,title,preview,date,updatedAt:r.updatedAt,type:k,demo:true}});
+const raw=await fetch("./examples.json?v=detail-20261201").then(r=>r.json()).catch(()=>({emergency:[],saved:[]}));
+for(const k of ["emergency","saved"])examples[k]=raw[k].map((r,i)=>{const [title,preview,date]=r.fields.map(f=>f.text);return {id:k+"-example-"+i,title,preview,date,updatedAt:r.updatedAt,type:k,demo:true,summary:r.summary}});
 function items(){const actual=getStore().savedConversations.filter(x=>tab==="emergency"?x.type==="emergency":x.type!=="emergency");const a=(demo?[]:actual).map(x=>({...x,preview:x.preview||x.messages?.find(m=>m.role==="ai")?.text||"",date:new Date(x.updatedAt).toLocaleDateString("ko-KR",{month:"long",day:"numeric"})}));return [...a,...(demo?examples[tab].filter(x=>!removed.includes(x.id)):[])].sort((a,b)=>sort==="new"?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt)}
 function remove(item,el){if(el.classList.contains("is-removing"))return;el.classList.add("is-removing");setTimeout(()=>commitRemoval(item),180)}
 let undoItem=null,undoTimer=null;
@@ -17,7 +17,30 @@ function undoRemoval(){if(!undoItem)return;const item=undoItem,old=scroll.scroll
 $("undo-action").onclick=undoRemoval;
 
 function row(item){const el=document.createElement("article");el.className="saved-row "+tab;const b=document.createElement("button");b.className="row-open";b.type="button";b.setAttribute("aria-label",item.title);for(const [cls,val]of [["title",item.title],["preview",item.preview],["date",item.date]]){const s=document.createElement("span");s.className="saved-row-"+cls;s.textContent=val;b.append(s)}el.append(b);if(tab==="saved"){const s=document.createElement("button");s.className="bookmark";s.setAttribute("aria-label","저장 취소");const img=document.createElement("img");img.src="../../assets/saved/bookmark.svg";img.alt="";s.append(img);s.onclick=()=>remove(item,el);el.append(s)}// No detail frame in this Figma section; integration callback only.
-b.onclick=()=>window.dispatchEvent(new CustomEvent("linkx:open-conversation",{detail:item}));return el}
+b.onclick=()=>openDetail(item,b);return el}
+let detailTrigger=null;
+const detail=$("conversation-detail"),detailScroll=$("detail-scroll");
+function openDetail(item,trigger){
+ detailTrigger=trigger;
+ const isEmergency=item.type==="emergency";
+ $("detail-title").textContent=isEmergency?item.date+"에 진행한 대화":(item.demo?item.preview:item.missionTitle||item.missionName||item.preview||"저장한 대화");
+ const messages=(item.messages||[]).filter(m=>m.text);
+ const body=isEmergency?(item.summary||(item.demo?item.preview:messages.filter(m=>m.role==="user").map(m=>m.text).join(" / ")||item.title)+(item.demo?"":messages.filter(m=>m.role==="ai").length?"\n\n"+messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n"):"")):(item.demo?item.title:item.text||messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n")||item.title);
+ $("detail-copy").textContent=body;
+ detail.hidden=false;detailScroll.scrollTop=0;syncScrollEdges(detailScroll);requestAnimationFrame(()=>syncScrollEdges(detailScroll));
+ for(const el of frame.querySelectorAll(":scope > header,:scope > .saved-tabs,:scope > .saved-tools,:scope > .saved-scroll,:scope > .saved-track,:scope > #undo-snackbar"))el.inert=true;
+ $("detail-close").focus({preventScroll:true});
+}
+function closeDetail(){
+ if(detail.hidden)return;detail.hidden=true;
+ for(const el of frame.querySelectorAll(":scope > header,:scope > .saved-tabs,:scope > .saved-tools,:scope > .saved-scroll,:scope > .saved-track,:scope > #undo-snackbar"))el.inert=false;
+ detailTrigger?.focus({preventScroll:true});detailTrigger=null;
+}
+$("detail-close").onclick=closeDetail;
+detail.addEventListener("click",e=>{if(e.target===detail)closeDetail()});
+detailScroll.addEventListener("scroll",()=>syncScrollEdges(detailScroll),{passive:true});
+new ResizeObserver(()=>syncScrollEdges(detailScroll)).observe(detailScroll);
+document.addEventListener("keydown",e=>{if(detail.hidden)return;if(e.key==="Escape"){e.preventDefault();closeDetail()}else if(e.key==="Tab"){e.preventDefault();const nodes=[$("detail-close"),detailScroll];const i=nodes.indexOf(document.activeElement);nodes[(i+(e.shiftKey?1:1))%2].focus()}});
 function updateThumb(){syncScrollEdges(scroll);const h=scroll.clientHeight,total=scroll.scrollHeight;scroll.dataset.scroll=scroll.scrollTop<=1?"start":scroll.scrollTop>=total-h-1?"end":"middle";const active=total>h+1;$("track").hidden=!active;if(!active)return;const max=total-h;const atEnd=scroll.scrollTop>=max-1;const length=tab==="saved"&&total===738&&atEnd?433:Math.max(40,Math.min(581,502*812/Math.max(812,total)));$("thumb").style.height=length+"px";$("thumb").style.top=(581-length)*scroll.scrollTop/(total-h)+"px"}
 function render(){const all=items();frame.dataset.tab=tab;frame.dataset.sort=sort;frame.dataset.empty=String(!all.length);$("sort").hidden=!all.length;$("emergency-tab").setAttribute("aria-selected",String(tab==="emergency"));$("saved-tab").setAttribute("aria-selected",String(tab==="saved"));$("count").textContent="전체 "+all.length+"개";$("sort-label").textContent=sort==="new"?"최신순":"오래된순";$("sort").setAttribute("aria-expanded",String(opened));$("menu").hidden=!opened;for(const b of $("menu").querySelectorAll("button"))b.setAttribute("aria-checked",String(b.dataset.sort===sort));$("rows").replaceChildren(...all.map(row));$("empty").hidden=all.length!==0;$("empty").dataset.tab=tab;$("empty-icon").src="../../assets/saved/"+(tab==="emergency"?"flame":"emptyStar")+".svg";$("empty-title").textContent=tab==="emergency"?"아직 나눈 긴급대화가 없어요":"아직 저장한 대화가 없어요";$("empty-desc").textContent=tab==="emergency"?"긴급대화를 나누면 이곳에서 다시 볼 수 있어요":"기억하고 싶은 대화를 저장하면 여기에 모여요";requestAnimationFrame(updateThumb)}
 function switchTab(v){if(v!==tab)hideUndo();clearTimeout(sortCloseTimer);$("menu").querySelectorAll(".is-pressed").forEach(b=>b.classList.remove("is-pressed"));tab=v;opened=false;scroll.scrollTop=0;render()}
