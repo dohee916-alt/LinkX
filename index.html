@@ -139,20 +139,30 @@ function routeTransition(url,prepare,sidebar=false){
       if(skyEnter||skyExit){
         // Keep both actual phone viewports fixed and clipped; zoom their contents only.
         const options={duration:1050,easing:'cubic-bezier(.45,.02,.18,1)',fill:'both'};
-        const outBody=old.contentDocument.body,inBody=next.contentDocument.body;
+        const outDoc=old.contentDocument,inDoc=next.contentDocument;
+        const outBody=outDoc.querySelector('.mr-root,.reward-stage')||outDoc.body;
+        const inBody=inDoc.querySelector('.mr-root,.reward-stage')||inDoc.body;
         const previousOrigin=outBody.style.transformOrigin,nextOrigin=inBody.style.transformOrigin;
+        const skyBackground='linear-gradient(180deg,#202426 0%,#352897 100%)';
+        const restore=[];
+        for(const el of [old,next,outDoc.documentElement,outDoc.body,inDoc.documentElement,inDoc.body]){
+          const value=el.style.getPropertyValue('background'),priority=el.style.getPropertyPriority('background');
+          restore.push(()=>{if(value)el.style.setProperty('background',value,priority);else el.style.removeProperty('background')});
+          el.style.setProperty('background',skyBackground,'important');
+        }
         outBody.style.transformOrigin=inBody.style.transformOrigin='50% 43%';
         old.classList.remove('lx-route-previous');
         next.classList.remove('lx-route-in','lx-route-show');
         old.style.zIndex=skyExit?'3':'2';next.style.zIndex=skyExit?'2':'3';
-        next.style.opacity='1';
+        old.style.opacity='1';next.style.opacity='1';
         const zoom=(body,from,to)=>body.animate([{scale:from},{scale:to}],options);
         const fade=(frame,from,to)=>frame.animate([{opacity:from},{opacity:to}],options);
-        const animations=[zoom(outBody,1,skyEnter?2.9:.35),zoom(inBody,skyEnter?.35:2.9,1),fade(old,1,0),fade(next,0,1)];
+        // Keep the bottom scene opaque throughout so no white exhibit background can show.
+        const animations=[zoom(outBody,1,skyEnter?2.9:.35),zoom(inBody,skyEnter?.35:2.9,1),skyEnter?fade(next,0,1):fade(old,1,0)];
+        const cleanup=()=>{animations.forEach(a=>a.cancel());restore.forEach(fn=>fn());outBody.style.transformOrigin=previousOrigin;inBody.style.transformOrigin=nextOrigin;};
         Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+          cleanup();
           if(seq!==routeSeq)return;
-          animations.forEach(a=>a.cancel());
-          outBody.style.transformOrigin=previousOrigin;inBody.style.transformOrigin=nextOrigin;
           old.remove();routePrevious=null;
           next.style.opacity='';next.style.zIndex='';next.style.pointerEvents='';routeBusy=false;
         });
