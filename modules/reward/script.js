@@ -172,23 +172,27 @@ function openReward(id,from){
     $("lm-art").src=art(id);$("lm-pill").textContent="미획득 / "+pad(id);$("lm-title").textContent=reward.name;
     $("earned-modal").hidden=true;$("locked-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);$("close-locked").focus();return;
   }
-  if(record?.reflection){                       // M04 (05 첫마디 명사수)
-    $("em-art").src=art(id);$("em-over").textContent="QUEST/"+pad(id);$("em-title").textContent=reward.name;
-    $("em-desc").textContent=reward.meaning||"";
-    const mission=record.missionTitle||reward.mission||"";$("em-mission-box").hidden=!mission;$("em-mission").textContent=mission;
-    $("em-summary").textContent=record.reflection;
-    $("locked-modal").hidden=true;$("earned-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);$("close-detail").focus();return;
+  // M04 popup — 05 (with mission record) and, per team decision, 01–04 in the same popup style
+  const withRecord=!!record?.reflection;
+  const copy=PAGE_COPY[id]||{sub:reward.meaning||"",meaning:reward.meaning||""};
+  $("em-art").src=art(id);$("em-over").textContent="QUEST/"+pad(id);$("em-title").textContent=reward.name;
+  $("em-desc").textContent=withRecord?(reward.meaning||""):copy.sub;
+  if(withRecord){
+    const mission=record.missionTitle||reward.mission||"";
+    $("em-label1").textContent="미션 내용";$("em-mission").textContent=mission;$("em-mission-box").hidden=!mission;
+    $("em-label2").textContent="나의 성공 돌아보기";$("em-summary").textContent=record.reflection;
+  }else{
+    $("em-label1").textContent="리워드의 의미";$("em-mission").textContent=copy.meaning;$("em-mission-box").hidden=false;
+    $("em-label2").textContent="보관 상태";$("em-summary").textContent="획득한 리워드예요. 나의 밤하늘에서 언제든 다시 볼 수 있어요.";
   }
-  // M08–M11 detail page
-  const copy=PAGE_COPY[id]||{sub:"",meaning:reward.meaning||""};
-  $("dp-art").src=art(id);$("dp-over").textContent="REWARD / "+pad(id);$("dp-title").textContent=reward.name;
-  $("dp-sub").textContent=copy.sub;$("dp-sub").hidden=!copy.sub;$("dp-meaning").textContent=copy.meaning;
-  $("detail-page").hidden=false;lockMap(true);$("close-page").focus();
+  $("show-history").hidden=!withRecord;$("close-detail").hidden=!withRecord;$("em-done").hidden=withRecord;
+  $("locked-modal").hidden=true;$("earned-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);
+  (withRecord?$("close-detail"):$("em-done")).focus();
 }
 function restoreFocus(){(state.returnFocus?.isConnected?state.returnFocus:$("map")).focus();}
 function closeReward(){$("modal-overlay").hidden=true;lockMap(false);state.active=null;restoreFocus();}
 function closePage(){$("detail-page").hidden=true;lockMap(false);state.active=null;restoreFocus();}
-$("close-detail").addEventListener("click",closeReward);$("close-locked").addEventListener("click",closeReward);
+$("close-detail").addEventListener("click",closeReward);$("em-done").addEventListener("click",closeReward);$("close-locked").addEventListener("click",closeReward);
 $("modal-overlay").addEventListener("click",e=>{if(e.target.dataset.dismiss==="true")closeReward();});
 $("close-page").addEventListener("click",closePage);$("page-to-map").addEventListener("click",closePage);
 function openHistory(){
