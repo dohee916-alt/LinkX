@@ -176,7 +176,7 @@ function openReward(id,from){
   const withRecord=!!record?.reflection;
   const copy=PAGE_COPY[id]||{sub:reward.meaning||"",meaning:reward.meaning||""};
   $("em-art").src=art(id);$("em-over").textContent="QUEST/"+pad(id);$("em-title").textContent=reward.name;
-  $("em-desc").textContent=withRecord?(reward.meaning||""):copy.sub;
+  $("em-desc").textContent=PAGE_COPY[id]?.sub||reward.meaning||"";
   if(withRecord){
     const mission=record.missionTitle||reward.mission||"";
     $("em-label1").textContent="미션 내용";$("em-mission").textContent=mission;$("em-mission-box").hidden=!mission;
@@ -197,7 +197,7 @@ $("modal-overlay").addEventListener("click",e=>{if(e.target.dataset.dismiss==="t
 $("close-page").addEventListener("click",closePage);$("page-to-map").addEventListener("click",closePage);
 function openHistory(){
   const id=state.active,record=recordFor(store,id);if(!record?.reflection)return;
-  $("history-number").textContent="MISSION 04 · REWARD "+pad(id)+(record.source==="demo"?" · 예시 회고":"");
+  $("history-number").textContent="MISSION "+(record.questNo||"04")+" · REWARD "+pad(id)+(record.source==="demo"?" · 예시 회고":"");
   $("record-title").textContent=record.title||REWARDS[id].name;$("record-mission").textContent=record.missionTitle||REWARDS[id].mission||"";
   $("record-reflection").textContent=record.reflection;
   for(const key of ["achievement","next"]){$("record-"+key+"-box").hidden=!record[key];$("record-"+key).textContent=record[key]||"";}
