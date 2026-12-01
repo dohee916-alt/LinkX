@@ -414,6 +414,17 @@ var scrEl=document.getElementById('scr'),scrT=null;
 var scrCur=null;
 var LXNav=null; /* 저장소 안에서만 shared/navigation.js 로드. 단독 파일이면 실패해서 기존 Figma 이미지 화면 사용 */
 function navTo(k){
+  if(k==='main'){
+    clearTimeout(timer);clearTimeout(seqT);clearTimeout(exitT);
+    var completed=step>=8&&step<=25||step===27||step===28;
+    var homeStage=completed?'second':'first';
+    try{sessionStorage.setItem('linkx:homeStage',homeStage);if(completed)sessionStorage.setItem('linkx:guidedFlow','emergency')}catch(e){}
+    var home=new URL('../main/index.html',location.href);
+    home.searchParams.set('stage',homeStage);
+    home.searchParams.set('v','home-bookmark-measured-20261201');
+    try{if(window.parent!==window&&typeof window.parent.linkxTransitionNavigate==='function'&&window.parent.linkxTransitionNavigate(home.href,window,false))return}catch(e){}
+    location.assign(home.href);return;
+  }
   if(k==='rp'||k==='rpResume'){
     clearTimeout(timer);clearTimeout(seqT);
     var target=new URL('../roleplay/index.html',location.href);
