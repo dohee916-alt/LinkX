@@ -352,7 +352,7 @@ html,body{font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",s
  box-shadow:0 0 22px rgba(180,182,252,.68),0 0 48px rgba(224,215,252,.24)!important;}
 
 
-/* Figma SECTION 1258:71882 / FRAME 1258:71883 — one REWARD/00 common reward.
+/* Figma SECTION 1258:71882 / FRAME 1258:71883 — one REWARD 05 common reward.
    The 03→04 mission animation and all previously approved SVG icon, loader and popup layers remain unchanged. */
 #panel .control-grid .shared-reward-link{grid-column:1/-1;background:linear-gradient(90deg,#E7E0F9,#F6F1FD)}
 #rewardHead{top:126px}
@@ -407,6 +407,9 @@ body,#stage,.screen,.btn,button{font-family:var(--figma-font)}
 #panel,#qaMenuToggle{display:none!important}
 #rewardHead{top:127px!important}
 #rewardHead .kicker{font:600 11px/15px "IBM Plex Sans",sans-serif!important;letter-spacing:8.8px!important;color:#e0d7fc!important}
+/* Center the visible glyphs, excluding the trailing tracking space. Fixed line box shared by every reward phase. */
+#rewardHead #rewardKicker,#detailOverlay #detailKicker{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;height:15px;line-height:15px!important;padding-left:8.8px;margin:0;text-align:center;white-space:nowrap}
+#rewardHead #rewardKicker{position:absolute;left:0;top:0}
 #rewardHead h1{top:23px!important;font:700 30px/38px "IBM Plex Sans KR",sans-serif!important;color:#f8f3e6!important}
 #rewardSymbol{left:28px;top:204px;width:334px;height:248px;transform:none!important}
 #rewardSymbol #ribbonBadge{position:absolute!important;left:94px!important;top:57px!important;width:150px!important;height:138px!important;opacity:0;z-index:3!important;filter:none!important;transition:opacity .26s ease-out!important;overflow:visible}
@@ -626,7 +629,7 @@ body,#stage,.screen,.btn,button{font-family:var(--figma-font)}
           <button class="btn primary" id="missionConfirm">미션 확인 완료</button>
         </section>
         <section id="rewardFrame" class="screen" aria-labelledby="rewardTitle">
-          <div id="rewardHead"><div class="kicker" id="rewardKicker">REWARD/00</div><h1 id="rewardTitle">미션 완료!</h1></div>
+          <div id="rewardHead"><div class="kicker" id="rewardKicker">REWARD 05</div><h1 id="rewardTitle">미션 완료!</h1></div>
           <div id="rewardSymbol" aria-label="별빛을 눌러 보상 확인">
             <svg id="figmaRewardHalos" width="334" height="248" viewBox="0 0 334 248" xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true">
   <defs>
@@ -697,7 +700,7 @@ body,#stage,.screen,.btn,button{font-family:var(--figma-font)}
         </section>
       </div>
       <div id="decorateOverlay" aria-hidden="true"><div id="decorateGlow" aria-hidden="true"></div><div id="decorateTopHighlight" aria-hidden="true"></div><div id="decorateModal" role="dialog" aria-label="리워드 장식 완료"><div class="dec-icon"><svg width="68" height="68" viewBox="0 0 68 68" fill="none" aria-hidden="true"><circle cx="34" cy="34" r="33.25" stroke="#E0D7FC" stroke-opacity=".7" stroke-width="1" fill="#C9ABE5" fill-opacity=".19"/><g transform="translate(10 10)"><path d="M44.8783 13.1395C44.7255 12.6627 44.4339 12.2423 44.0407 11.9323C43.6475 11.6223 43.1708 11.4368 42.6715 11.3994L35.7452 10.8519L33.0808 4.5407C32.8862 4.08366 32.5615 3.69393 32.1471 3.41999C31.7328 3.14605 31.247 3 30.7502 3C30.2535 3 29.7677 3.14605 29.3533 3.41999C28.9389 3.69393 28.6142 4.08366 28.4196 4.5407L25.7552 10.8519L18.829 11.3994C18.3316 11.4361 17.8564 11.62 17.464 11.9278C17.0716 12.2356 16.7797 12.6533 16.6257 13.1276C16.4716 13.6019 16.4622 14.1114 16.5989 14.591C16.7355 15.0707 17.0118 15.4988 17.3927 15.8207L22.654 20.2607L21.049 26.8963C20.9322 27.3769 20.9608 27.8813 21.131 28.3456C21.3013 28.8099 21.6055 29.2132 22.0052 29.5044C22.4086 29.8018 22.8912 29.9728 23.3918 29.9959C23.8925 30.0189 24.3887 29.8929 24.8177 29.6338L30.7502 26.062L36.6846 29.6357C37.1139 29.8941 37.61 30.0196 38.1104 29.9966C38.6109 29.9736 39.0934 29.803 39.4971 29.5063C39.8961 29.2145 40.1997 28.8111 40.3695 28.3469C40.5394 27.8827 40.5679 27.3786 40.4515 26.8982L38.8465 20.2626L44.1077 15.8226C44.4887 15.5029 44.7656 15.0768 44.9029 14.5987C45.0402 14.1207 45.0317 13.6126 44.8783 13.1395ZM36.2027 18.562C35.9899 18.7418 35.8313 18.9775 35.7449 19.2424C35.6584 19.5074 35.6475 19.7911 35.7133 20.062L37.2659 26.4763L31.5246 23.0245C31.2911 22.8839 31.0237 22.8097 30.7512 22.8097C30.4786 22.8097 30.2112 22.8839 29.9777 23.0245L24.2365 26.4801L25.789 20.062C25.8546 19.791 25.8434 19.5071 25.7566 19.2421C25.6698 18.9772 25.5109 18.7416 25.2977 18.562L20.2502 14.2982L26.9102 13.7713C27.1843 13.7496 27.4472 13.6529 27.6701 13.4919C27.8929 13.3308 28.0673 13.1116 28.174 12.8582L30.7502 6.73257L33.3358 12.8582C33.4426 13.1116 33.6169 13.3308 33.8398 13.4919C34.0626 13.6529 34.3255 13.7496 34.5996 13.7713L41.2615 14.2982L36.2027 18.562ZM16.5152 23.0957L5.56147 34.0607C5.28001 34.3422 4.89827 34.5003 4.50022 34.5003C4.10218 34.5003 3.72043 34.3422 3.43897 34.0607C3.15751 33.7792 2.99939 33.3975 2.99939 32.9995C2.99939 32.6014 3.15751 32.2197 3.43897 31.9382L14.3983 20.9788C14.6798 20.6974 15.0616 20.5392 15.4596 20.5392C15.8576 20.5392 16.2394 20.6974 16.5208 20.9788C16.8023 21.2603 16.9604 21.642 16.9604 22.0401C16.9604 22.4381 16.8023 22.8199 16.5208 23.1013L16.5152 23.0957ZM18.5421 32.4463C18.8232 32.7276 18.9811 33.109 18.9811 33.5066C18.9811 33.9043 18.8232 34.2857 18.5421 34.5669L8.56147 44.5607C8.42211 44.7001 8.25666 44.8106 8.07457 44.886C7.89248 44.9615 7.69732 45.0003 7.50022 45.0003C7.30313 45.0003 7.10797 44.9615 6.92588 44.886C6.74379 44.8106 6.57834 44.7001 6.43897 44.5607C6.29961 44.4213 6.18906 44.2559 6.11363 44.0738C6.03821 43.8917 5.99939 43.6965 5.99939 43.4995C5.99939 43.3024 6.03821 43.1072 6.11363 42.9251C6.18906 42.743 6.29961 42.5776 6.43897 42.4382L16.4271 32.452C16.7084 32.1709 17.0898 32.013 17.4874 32.013C17.8851 32.013 18.2664 32.1709 18.5477 32.452L18.5421 32.4463ZM32.2296 32.2588C32.3691 32.3981 32.4797 32.5636 32.5552 32.7457C32.6307 32.9278 32.6695 33.123 32.6695 33.3201C32.6695 33.5172 32.6307 33.7124 32.5552 33.8945C32.4797 34.0766 32.3691 34.242 32.2296 34.3813L22.0521 44.5588C21.7706 44.8403 21.3889 44.9984 20.9908 44.9984C20.5928 44.9984 20.2111 44.8403 19.9296 44.5588C19.6481 44.2774 19.49 43.8956 19.49 43.4976C19.49 43.0995 19.6481 42.7178 19.9296 42.4363L30.109 32.2588C30.2485 32.1184 30.4145 32.0069 30.5974 31.9309C30.7803 31.8549 30.9763 31.8159 31.1744 31.8161C31.3724 31.8162 31.5684 31.8556 31.7511 31.9319C31.9338 32.0082 32.0997 32.12 32.239 32.2607L32.2296 32.2588Z" fill="#F8F3E6"/></g></svg></div><h2>메인 화면에 장식했어요</h2><p>바로 확인하러 갈까요?</p><button class="btn primary" id="toMain">메인 화면으로 가기</button><button class="btn later" id="decorateLater">나중에</button></div></div>
-      <div id="detailOverlay" aria-hidden="true"><button class="back" id="detailBack" aria-label="리워드 화면으로 돌아가기">‹</button><div class="kicker" id="detailKicker">REWARD/00</div><div style="margin:75px auto 5px;width:130px;height:130px;display:grid;place-items:center" id="detailBadgeHolder"></div><h2 id="detailTitle"></h2><div class="detail-summary glass" id="detailExplanation"></div><button class="btn primary" id="detailClose">리워드 화면으로 돌아가기</button></div>
+      <div id="detailOverlay" aria-hidden="true"><button class="back" id="detailBack" aria-label="리워드 화면으로 돌아가기">‹</button><div class="kicker" id="detailKicker">REWARD 05</div><div style="margin:75px auto 5px;width:130px;height:130px;display:grid;place-items:center" id="detailBadgeHolder"></div><h2 id="detailTitle"></h2><div class="detail-summary glass" id="detailExplanation"></div><button class="btn primary" id="detailClose">리워드 화면으로 돌아가기</button></div>
       <div id="routeNotice"><div class="system-card"><div class="kicker" style="margin-bottom:19px">LINKX / CONNECTION</div><h2 id="routeTitle">팀 화면 연결 지점</h2><p id="routeText">이 파일은 미션·리워드 화면만 구현했습니다.</p><button class="btn primary" id="routeBack">미션·리워드로 돌아가기</button></div></div>
       <div id="toast" role="status"></div>
       <div id="homeIndicator" aria-hidden="true"></div>
@@ -1260,7 +1263,7 @@ function closeDecorate(){
   slideDecorate(0,finishDecorateDismiss);
 }
 function openRewardDetail(){if(state.mode!=='reward'||state.phase!=='earned')return;
- $('detailKicker').textContent='REWARD/00';$('detailTitle').textContent=COMMON_REWARD.name;$('detailExplanation').textContent=COMMON_REWARD.description;
+ $('detailKicker').textContent='REWARD 05';$('detailTitle').textContent=COMMON_REWARD.name;$('detailExplanation').textContent=COMMON_REWARD.description;
  // Mirror the exact shared Figma reference badge geometry in the detail view.
  const svg=$('ribbonBadge').cloneNode(true);svg.removeAttribute('id');svg.style.cssText='position:static;opacity:1;transform:none;filter:drop-shadow(0 0 13px #d6c6ffb0);width:130px;height:130px';$('detailBadgeHolder').replaceChildren(svg);
  $('detailOverlay').classList.add('visible');$('detailOverlay').setAttribute('aria-hidden','false');}
