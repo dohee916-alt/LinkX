@@ -184,3 +184,8 @@ button:focus-visible{outline:2px solid #fbe68e;outline-offset:3px}
 
 /* M04 overline = team QUEST style (Figma: IBM Plex Sans SemiBold 11, letter-spacing 80%, line-height 140%, #E0D7FC) */
 .lx-quest{margin:0;font-family:"IBM Plex Sans","IBM Plex Sans KR",sans-serif;font-size:11px;line-height:15.4px;font-weight:600;letter-spacing:.8em;margin-right:-.8em;color:#E0D7FC}
+
+/* Reward labels = rounded pill (team decision): REWARD 0X / 미획득 REWARD 0X */
+.lx-modal--earned .lx-pill{align-self:center}
+.lx-pill--recap{align-self:flex-start}
+.lx-recap .lx-pill--recap{margin:0}.lx-recap .lx-pill--recap+.lx-title28{margin-top:11px}/* keep M12 positions: pill 24px vs text 15px */

@@ -2,11 +2,14 @@
 // Drag to move, pinch (touch) / ctrl+wheel (trackpad) to zoom, +/- buttons kept.
 import {getStore} from "../../shared/store.js";
 import {navigate, registerRoute} from "../../shared/navigation.js";
-import {REWARDS, unlockedIds, sortedRewards, recordFor} from "./data.js?v=reward-map-20261201j";
+import {REWARDS, unlockedIds, sortedRewards, recordFor} from "./data.js?v=reward-map-20261201m";
 
 const $=id=>document.getElementById(id);
 const W=390, H=844, CW=1000, CH=1500;
-const MIN_S=Math.max(W/CW,H/CH), MAX_S=2.2, STEP=1.4;
+// Breathing room around the sky so constellations never stick under the header (HINA feedback):
+// the map may be pulled past its edges by these amounts (screen px).
+const PAD={top:150,bottom:70,side:40};
+const MIN_S=(H-PAD.top-PAD.bottom)/CH, MAX_S=2.2, STEP=1.4;
 const art=id=>"./art/reward-"+String(id).padStart(2,"0")+".png";
 const extra=n=>"./art/extra-"+n+".png";
 
@@ -85,8 +88,9 @@ function render(){
 const clampS=s=>Math.min(MAX_S,Math.max(MIN_S,s));
 function clamp(){
   const cw=CW*view.s,ch=CH*view.s;
-  view.tx=cw<=W?(W-cw)/2:Math.min(0,Math.max(W-cw,view.tx));
-  view.ty=ch<=H?(H-ch)/2:Math.min(0,Math.max(H-ch,view.ty));
+  const minX=W-PAD.side-cw,maxX=PAD.side,minY=H-PAD.bottom-ch,maxY=PAD.top;
+  view.tx=minX>maxX?(minX+maxX)/2:Math.min(maxX,Math.max(minX,view.tx));
+  view.ty=minY>maxY?(minY+maxY)/2:Math.min(maxY,Math.max(minY,view.ty));
 }
 function apply(animate=false){
   clamp();
@@ -169,13 +173,13 @@ function openReward(id,from){
   state.active=id;state.returnFocus=from||document.activeElement;
   const owned=unlocked.has(id),record=recordFor(store,id),reward=REWARDS[id];
   if(!owned){                                   // M05–M07
-    $("lm-art").src=art(id);$("lm-pill").textContent="미획득 / "+pad(id);$("lm-title").textContent=reward.name;
+    $("lm-art").src=art(id);$("lm-pill").textContent="미획득 REWARD "+pad(id);$("lm-title").textContent=reward.name;
     $("earned-modal").hidden=true;$("locked-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);$("close-locked").focus();return;
   }
   // M04 popup — 05 (with mission record) and, per team decision, 01–04 in the same popup style
   const withRecord=!!record?.reflection;
   const copy=PAGE_COPY[id]||{sub:reward.meaning||"",meaning:reward.meaning||""};
-  $("em-art").src=art(id);$("em-over").textContent="QUEST/"+pad(id);$("em-title").textContent=reward.name;
+  $("em-art").src=art(id);$("em-over").textContent="REWARD "+pad(id);$("em-title").textContent=reward.name;
   $("em-desc").textContent=PAGE_COPY[id]?.sub||reward.meaning||"";
   if(withRecord){
     const mission=record.missionTitle||reward.mission||"";
@@ -197,7 +201,7 @@ $("modal-overlay").addEventListener("click",e=>{if(e.target.dataset.dismiss==="t
 $("close-page").addEventListener("click",closePage);$("page-to-map").addEventListener("click",closePage);
 function openHistory(){
   const id=state.active,record=recordFor(store,id);if(!record?.reflection)return;
-  $("history-number").textContent="MISSION "+(record.questNo||"04")+" · REWARD "+pad(id)+(record.source==="demo"?" · 예시 회고":"");
+  $("history-number").textContent="REWARD "+pad(id);
   $("record-title").textContent=record.title||REWARDS[id].name;$("record-mission").textContent=record.missionTitle||REWARDS[id].mission||"";
   $("record-reflection").textContent=record.reflection;
   for(const key of ["achievement","next"]){$("record-"+key+"-box").hidden=!record[key];$("record-"+key).textContent=record[key]||"";}
@@ -222,6 +226,6 @@ render();
 const q=new URLSearchParams(location.search);
 const focus=Number(q.get("focus"));
 const g0=GROUPS.find(g=>g.items.includes(focus));
-if(g0){const [x,y]=g0.pts[g0.items.indexOf(focus)];centerOn(x,y,1);}else apply();
+if(g0){const [x,y]=g0.pts[g0.items.indexOf(focus)];centerOn(x,y,1);}else{view.ty=40;apply();}
 const requested=Number(q.get("reward"));if(REWARDS[requested])openReward(requested);
 window.LinkXReward={open:id=>openReward(Number(id)),zoomIn:()=>$("zoom-in").click(),zoomOut:()=>$("zoom-out").click(),view:()=>({...view}),current:()=>({active:state.active,unlocked:[...unlocked]}),refresh};

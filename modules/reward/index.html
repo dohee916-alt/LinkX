@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../shared/tokens.css">
-  <link rel="stylesheet" href="./style.css?v=reward-map-20261201j">
+  <link rel="stylesheet" href="./style.css?v=reward-map-20261201m">
 </head>
 <body>
 <div id="stage" class="reward-stage">
@@ -51,7 +51,7 @@
       <section id="earned-modal" class="lx-modal lx-modal--earned" role="dialog" aria-modal="true" aria-labelledby="em-title">
         <div class="lx-identity">
           <img id="em-art" class="lx-art" src="./art/reward-05.png" alt="">
-          <p id="em-over" class="lx-quest">QUEST/05</p>
+          <p class="lx-pill"><span id="em-over">REWARD 05</span></p>
           <h2 id="em-title" class="lx-title19">첫마디 명사수</h2>
           <p id="em-desc" class="lx-desc13">먼저 인사를 건넨 용기를 기념해요</p>
         </div>
@@ -64,7 +64,7 @@
       <!-- M05–M07 · 미획득 안내 (Figma 2193:20324) -->
       <section id="locked-modal" class="lx-modal lx-modal--locked" role="dialog" aria-modal="true" aria-labelledby="lm-title" hidden>
         <img id="lm-art" class="lx-art lx-art--locked" src="./art/reward-06.png" alt="">
-        <p class="lx-pill"><span class="lx-pill-dot" aria-hidden="true"></span><span id="lm-pill">미획득 / 06</span></p>
+        <p class="lx-pill"><span id="lm-pill">미획득 REWARD 06</span></p>
         <h2 id="lm-title" class="lx-title19">약속과 만남</h2>
         <p class="lx-desc13 lx-desc13--lav">아직 받지 않은 리워드예요.</p>
         <div class="lx-box"><span class="lx-label">미획득 리워드</span><p>아직 받지 않은 리워드예요. 미션을 통해 획득하면 나의 별자리에 밝게 연결돼요.</p></div>
@@ -93,7 +93,7 @@
     <section id="history-view" class="lx-page" role="dialog" aria-modal="true" aria-labelledby="history-title" hidden>
       <header class="header"><button type="button" id="close-history" class="back-button" aria-label="리워드 상세로 돌아가기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></button><h2 id="history-title">미션 돌아보기</h2></header>
       <div class="lx-recap">
-        <p id="history-number" class="lx-over">MISSION 04 · REWARD 05 · 예시 회고</p>
+        <p class="lx-pill lx-pill--recap"><span id="history-number">REWARD 05</span></p>
         <h3 id="record-title" class="lx-title28">먼저 건넨 한마디</h3>
         <p id="record-mission" class="lx-sub15"></p>
         <div class="lx-box"><span class="lx-label">내가 남긴 회고</span><p id="record-reflection"></p></div>
@@ -105,6 +105,6 @@
     </section>
   </main>
 </div>
-<script type="module" src="./script.js?v=reward-map-20261201j"></script>
+<script type="module" src="./script.js?v=reward-map-20261201m"></script>
 </body>
 </html>
