@@ -266,9 +266,17 @@ function choose(item){
   // Sidebar navigation (including Home) always starts the original FIRST main.
   // Guided in-module returns to main use iframe location changes, not choose().
   if(item[1]==='modules/main/index.html'||item[1]==='modules/splash/index.html'){
-    sessionStorage.setItem('linkx:homeStage','first');
-    sessionStorage.removeItem('linkx:guidedFlow');
-  }
+    const isSecond = item[0]==='긴급대화';
+
+    sessionStorage.setItem(
+        'linkx:homeStage',
+        isSecond ? 'second' : 'first'
+    );
+
+    if(!isSecond){
+        sessionStorage.removeItem('linkx:guidedFlow');
+    }
+}
   const[g,p,k,n]=item;
   const guidedText=p===F&&(k==='start'||k==='5');
   const guidedCertify=p===F&&k==='21';
