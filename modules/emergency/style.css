@@ -282,7 +282,7 @@
 .lx-emergency .lx-composer{overflow:hidden}
 
 /* Character opacity matches the final art direction, with all original PNG detail retained. */
-.lx-emergency #chat-character{opacity:.8}
+.lx-emergency #chat-character{opacity:.95}
 
 /* Exact A1 rocket reference proportions; preserve ready gradient and glow. */
 .lx-emergency #ready-motion .lx-ready .lx-flame{left:11.7626%;top:32.4018%;width:14.5186%;height:40.2296%;object-fit:contain}
@@ -295,7 +295,7 @@
 .lx-emergency.is-departure #chat-character{display:none!important}
 
 /* Approved character pair; aligned on a common image plane. */
-.lx-emergency #chat-character{width:95.41px;height:161px;transform-origin:center;opacity:.8;transition:none}
+.lx-emergency #chat-character{width:95.41px;height:161px;transform-origin:center;opacity:.95;transition:none}
 .lx-emergency #chat-character img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:none!important}
 .lx-emergency #chat-character .actor-blink{opacity:0;object-fit:fill;animation:actor-blink-final 5.6s steps(1,end) infinite!important}
 .lx-emergency #chat-character .actor-open{animation:actor-open-final 5.6s steps(1,end) infinite!important}
@@ -314,3 +314,7 @@
 /* Center the visible icon/text group, not the text line box. */
 .lx-emergency #ready-motion .lx-ready .lx-flame{left:13.374%;top:29.8852%;width:14.5186%;height:40.2296%}
 .lx-emergency #ready-motion .lx-ready .lx-ready-label{left:32.5913%;top:31.337%;width:54.0346%;height:37.3264%;background-size:100% 100%;background-position:center}
+
+/* The arrival above the ready button uses the approved emergency expression, not the separate board pose. */
+.lx-emergency #ending-character{filter:none;opacity:.95}
+.lx-emergency #ending-character .actor-open,.lx-emergency #ending-character .actor-eye-animation{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}

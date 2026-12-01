@@ -1,6 +1,8 @@
 // Eye-only animation: original body pixels and all parent motion remain fixed.
 const actor=document.getElementById('chat-character');
 const original=actor?.querySelector('.actor-open');
+const endingActor=document.getElementById('ending-character');
+const endingOriginal=endingActor?.querySelector('.actor-open');
 const asset=name=>new URL('../../assets/emergency/'+name,import.meta.url);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v));
@@ -108,19 +110,24 @@ async function init(){
  add(48,t=>blend(open,half,t));
  add(64,t=>closing(half,clean,closed,t));add(64,()=>closed);add(96,t=>closing(half,clean,closed,1-t));add(48,t=>blend(half,open,t));
  const total=frames.at(-1).at;
- ctx.putImageData(open,0,0);actor.append(display);original.style.display='none';
+ const endingDisplay=canvas(open.width,open.height),endingCtx=endingDisplay.getContext('2d');
+ endingDisplay.className='actor-eye-animation';endingDisplay.setAttribute('aria-hidden','true');Object.assign(endingDisplay.style,display.style);
+ function paint(p){ctx.putImageData(p,0,0);endingCtx.putImageData(p,0,0)}
+ function visible(){return !actor.hidden||(endingActor&&!endingActor.hidden)}
+ paint(open);actor.append(display);original.style.display='none';
+ if(endingActor&&endingOriginal){endingActor.append(endingDisplay);endingOriginal.style.display='none';}
  let timer=0,raf=0;
- function reset(){clearTimeout(timer);cancelAnimationFrame(raf);ctx.putImageData(open,0,0)}
+ function reset(){clearTimeout(timer);cancelAnimationFrame(raf);paint(open)}
  function schedule(delay=1400+Math.random()*1300){
   clearTimeout(timer);if(document.hidden||reduced.matches)return;
   timer=setTimeout(()=>{
-   if(actor.hidden){schedule(300);return}
+   if(!visible()){schedule(300);return}
    const start=performance.now();let last=-1;
    function tick(now){
-    if(document.hidden||reduced.matches||actor.hidden){reset();schedule();return}
-    const elapsed=now-start;if(elapsed>=total){ctx.putImageData(open,0,0);schedule();return}
+    if(document.hidden||reduced.matches||!visible()){reset();schedule();return}
+    const elapsed=now-start;if(elapsed>=total){paint(open);schedule();return}
     let i=frames.findIndex(f=>f.at>=elapsed);if(i<0)i=frames.length-1;
-    if(i!==last){ctx.putImageData(frames[i].p,0,0);last=i}
+    if(i!==last){paint(frames[i].p);last=i}
     raf=requestAnimationFrame(tick);
    }
    raf=requestAnimationFrame(tick);

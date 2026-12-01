@@ -58,14 +58,14 @@ function updateActor(now){
  if(goal){
   actorPosition=goal;
   actor.hidden=false;
-  actor.style.opacity=".8";
+  actor.style.opacity=".95";
   const float=reduceMotion.matches||actorAttached?0:1.8*Math.sin(now/760);
   actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15+float}px,0) rotate(${goal.angle}deg) scaleX(-1)`;
  }else actor.hidden=true;
  // Enter from beyond the right edge, already in the final pose. Never swap
  // artwork while visible; the actor plane clips both entrances and exits.
  end.hidden=!actorAttached||entry===0;
- end.style.opacity="1";
+ end.style.opacity=".95";
  const tx=bx+1.06088731*138.32,ty=by-2.49084483*49.92;
  const dx=(1-entry)*Math.max(280,390+230-tx);
  const dy=(1-entry)*32-18*Math.sin(Math.PI*entry);
