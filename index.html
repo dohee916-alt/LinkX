@@ -108,7 +108,7 @@ function cancelRoute(){
   phone.style.pointerEvents='';phone.style.opacity='';phone.style.zIndex='';
 }
 function routeTransition(url,prepare,sidebar=false){
-  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-bookmark-measured-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-figma-palette-focus-20261201');url=target.href;}if(modulePath(target.href)==='emergency'){target.searchParams.set('v','confirm-original-colors-20261201');url=target.href;}if(modulePath(target.href)==='roleplay'){target.searchParams.set('v','roleplay-text-reconnect-20261201');url=target.href;}
+  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-bookmark-measured-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-medium-type-20261201');url=target.href;}if(modulePath(target.href)==='emergency'){target.searchParams.set('v','confirm-original-colors-20261201');url=target.href;}if(modulePath(target.href)==='roleplay'){target.searchParams.set('v','roleplay-text-reconnect-20261201');url=target.href;}
   const sourceUrl=new URL(phone.contentWindow.location.href,location.href);
   const fromModule=modulePath(sourceUrl.href),toModule=modulePath(target.href);
   const skyEnter=!sidebar&&fromModule==='mission'&&toModule==='reward'&&target.searchParams.get('from')==='mission';
@@ -282,7 +282,7 @@ function choose(item){
   selected=item;title.textContent=g+' / '+n;highlight(g,k);note.textContent='';
   const special=[R,M,F].includes(p)&&!guidedText&&!guidedCertify;
   const url=p?([R,M,F].includes(p)?p:p+k):'';
-  let liveUrl=guidedCertify?F+'?entry=certify&v=text-certify-home-second-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=text-feedback-glow-1s-20261201&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-home-halo-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-bookmark-measured-20261201':p===F?url+'?v=text-feedback-glow-1s-20261201':p===R?url+'?v=roleplay-text-reconnect-20261201':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-figma-palette-focus-20261201':'v=confirm-original-colors-20261201'):url;
+  let liveUrl=guidedCertify?F+'?entry=certify&v=text-certify-home-second-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=text-feedback-glow-1s-20261201&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-home-halo-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-bookmark-measured-20261201':p===F?url+'?v=text-feedback-glow-1s-20261201':p===R?url+'?v=roleplay-text-reconnect-20261201':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-medium-type-20261201':'v=confirm-original-colors-20261201'):url;
   if(p===S){const savedUrl=new URL(liveUrl,location.href);const homeReturn=new URL('modules/main/index.html',location.href);homeReturn.searchParams.set('stage','first');homeReturn.searchParams.set('v','home-bookmark-measured-20261201');savedUrl.searchParams.set('returnTo',homeReturn.href);liveUrl=savedUrl.href;}
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
