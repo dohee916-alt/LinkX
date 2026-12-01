@@ -106,7 +106,7 @@ function cancelRoute(){
   phone.style.pointerEvents='';phone.style.opacity='';phone.style.zIndex='';
 }
 function routeTransition(url,prepare,sidebar=false){
-  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-eye-backing-20261201-2117');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-home-disabled-20261201b');url=target.href;}if(modulePath(target.href)==='emergency'){target.searchParams.set('v','far-eye-fixed-20261201b');url=target.href;}if(modulePath(target.href)==='roleplay'){target.searchParams.set('v','roleplay-supplied-20261201');url=target.href;}
+  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-mouth-clear-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-home-disabled-20261201b');url=target.href;}if(modulePath(target.href)==='emergency'){target.searchParams.set('v','far-eye-fixed-20261201b');url=target.href;}if(modulePath(target.href)==='roleplay'){target.searchParams.set('v','roleplay-supplied-20261201');url=target.href;}
   const sourceUrl=new URL(phone.contentWindow.location.href,location.href);
   const fromModule=modulePath(sourceUrl.href),toModule=modulePath(target.href);
   const skyEnter=!sidebar&&fromModule==='mission'&&toModule==='reward'&&target.searchParams.get('from')==='mission';
