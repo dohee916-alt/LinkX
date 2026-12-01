@@ -325,7 +325,10 @@ $("back").onclick=()=>{
  clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);demoFrame=null;typing=false;
  clearTimeout(timer);clearTimeout(greetingTimer);clearTimeout(finalTimer);
  pending=false;researchRetry=false;clearKey();
- // The existing draft and keyboard stay as they were; only the ready timer keeps running.
+ demoKeyboardVisible=false;input.blur();keyboardLayout();
+ $("preview-keyboard").hidden=true;root.classList.remove("is-desktop-keyboard");root.style.setProperty("--keyboard-offset","0px");
+ $("keyboard-keys").querySelectorAll(".lx-key-down,.lx-key-expanded").forEach(k=>k.classList.remove("lx-key-down","lx-key-expanded"));
+ // Keep the unsent draft, but dismiss the keyboard and stop every typing effect.
 };
 $("continue").onclick=()=>{
  $("confirm").hidden=true;if(!isPreview&&Date.now()-state.startedAt>=DURATION){if(state.timedOut){if(Date.now()-(state.finalShownAt||0)>=FINAL_READ_HOLD)ready("timeout")}else finishTimer();return}if(pausedGreeting){showGreeting()}else if(pausedReply){generate()}else if(pausedRetry){regenerate(state.messages.length-1)}else if(state.turn>=exampleUser.length){finalTimer=setTimeout(showFinalLoading,520)}else{scheduleDemo(pausedInput?0:520)}pausedInput=pausedReply=pausedRetry=pausedGreeting=false;};$("leave").onclick=home;$("ready").onclick=()=>ready("manual");$("returned").onclick=()=>{saveConversation({id:state.id,type:"emergency",messages:state.messages,title:state.messages.find(m=>m.role==="user")?.text||greeting});updateStore({emergencyDraft:null});location.href="../textmode/index.html?entry=certify&v=mission-certification-02"};
@@ -366,10 +369,10 @@ function keyboardLayout(){
  const keyboardHeight=focused?Math.max(0,baselineHeight-height):0;
  root.style.setProperty("--layout-height",baselineHeight+"px");
  keyboardOpen=keyboardHeight>100;
- previewKeyboard=autoDemo?demoKeyboardVisible:focused&&!nativeTouch&&!keyboardOpen;
+ previewKeyboard=$("confirm").hidden&&(autoDemo?demoKeyboardVisible:focused&&!nativeTouch&&!keyboardOpen);
  root.classList.toggle("is-desktop-keyboard",previewKeyboard);
  $("preview-keyboard").hidden=!previewKeyboard;
- root.style.setProperty("--keyboard-offset",keyboardOpen?Math.min(420,keyboardHeight/scale)+"px":"0px");
+ root.style.setProperty("--keyboard-offset",$("confirm").hidden&&keyboardOpen?Math.min(420,keyboardHeight/scale)+"px":"0px");
  resizeComposer();
 }
 input.addEventListener("input",resizeComposer);
@@ -405,7 +408,7 @@ function demoStrokes(text){let out=[],value="";for(const ch of text){const n=ch.
 let previewKey=null,previewTimer=null;
 function clearKey(){clearTimeout(previewTimer);if(previewKey){previewKey.classList.remove("lx-key-down");previewKey=null}}
 function showKey(b){
- clearKey();if(!b)return;previewKey=b;b.classList.add("lx-key-down");
+ clearKey();if(!b||!$("confirm").hidden)return;previewKey=b;b.classList.add("lx-key-down");
 }
 function flashKey(k){const plain={"ㄲ":"ㄱ","ㄸ":"ㄷ","ㅃ":"ㅂ","ㅆ":"ㅅ","ㅉ":"ㅈ","ㅒ":"ㅐ","ㅖ":"ㅔ"}[k]||k;const b=k===" "?$("keyboard-keys").querySelector('[data-key-name="Space"]'):keyButtons.find(x=>x.label===plain)?.b;showKey(b,k===" "?null:k);previewTimer=setTimeout(clearKey,105)}
 let touchShift=false,touchMode="ko";
