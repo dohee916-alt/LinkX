@@ -180,3 +180,4 @@ button:focus-visible{outline:2px solid #fbe68e;outline-offset:3px}
 .lx-recap .lx-box{margin-bottom:20px}
 .lx-recap .lx-primary{flex:none}
 @media (prefers-reduced-motion:reduce){.lx-primary,.lx-text-btn{transition:none}}
+#record-mission{margin:20px 0!important}/* M12: title → mission → first card spacing = 20 / 20 (Figma) */
