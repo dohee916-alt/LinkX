@@ -33,7 +33,7 @@ function popEmergencyActor(el){
  layer.animate([{transform:'scale(1,1)'},{transform:'scale(1.008)',offset:.3},{transform:'scale(.996)',offset:.65},{transform:'scale(1,1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 
-const ACTOR_EXIT_MS=920,ACTOR_ENTER_AT=850,ACTOR_SETTLE_MS=2450;
+const ACTOR_EXIT_MS=920,ACTOR_ENTER_AT=920,ACTOR_SETTLE_MS=2450;
 const actorClamp=t=>Math.max(0,Math.min(1,t));
 const actorEase=t=>{t=actorClamp(t);return t*t*(3-2*t)};
 const actorMix=(a,b,t)=>a+(b-a)*t;
@@ -42,7 +42,7 @@ function positionCharacter(){if(state.phase==="departure")actor.hidden=true;}
 function startActorArrival(){
  if(actorAttached)return;
  actorAttached=true;
- actorTransit={start:performance.now(),from:actorPosition?{...actorPosition}:null};
+ actorTransit={start:performance.now(),from:actorPosition?{...actorPosition}:null,visible:!actor.hidden};
 }
 function updateActor(now){
  const rootRect=root.getBoundingClientRect(),scale=rootRect.width/390||1;
@@ -65,10 +65,10 @@ function updateActor(now){
   const elapsed=actorTransit?Math.max(0,now-actorTransit.start):ACTOR_SETTLE_MS;
   const t=still?ACTOR_SETTLE_MS:elapsed;
   const from=actorTransit?.from||first||{x:97.07,y:by-180,angle:-52.2039};
-  if(t<ACTOR_EXIT_MS){
+  if(t<ACTOR_EXIT_MS&&actorTransit?.visible){
    const p=actorEase(t/ACTOR_EXIT_MS);
    // A small countermovement, then an upward swooping exit. The lean follows the acceleration.
-   goal={x:actorBezier(from.x,from.x+8,from.x-35,from.x-70,p),y:from.y+36*p,angle:from.angle,sx:1,sy:1};exitOpacity=1-actorEase(p);
+   goal={x:actorBezier(from.x,from.x+12,-80,-170,p),y:from.y+5*Math.sin(Math.PI*p),angle:from.angle,sx:1,sy:1};
   }else goal=null;
   if(t>=ACTOR_ENTER_AT){
    entryVisible=true;
@@ -104,7 +104,7 @@ function updateActor(now){
   if(!chatPopped){chatPopped=true;popEmergencyActor(actor)}
   actor.style.opacity=String(exitOpacity);
   actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15}px,0) rotate(${goal.angle}deg) scale(${-(goal.sx||1)},${goal.sy||1})`;
- }else actor.hidden=true;
+ }else{actor.hidden=true;if(!actorAttached)actorPosition=null;}
  // Rotate around the eye landmark so the filled-eye asset matches the A1 pose.
  end.hidden=!entryVisible;
  if(entryVisible&&!arrivalPopped&&Math.abs(dx)<12){arrivalPopped=true;popEmergencyActor(end)}
@@ -137,14 +137,14 @@ function trackReadyVisual(now){
  visualFrame=requestAnimationFrame(trackReadyVisual);
 }
 function render({bottom=true}={}){const previousRows=Array.from(list.children);const previousTop=chat.scrollTop;const atBottom=chat.scrollHeight-chat.clientHeight-previousTop<6;const existing=new Map(previousRows.filter(r=>r.dataset.messageKey).map(r=>[r.dataset.messageKey,r]));const nextRows=[];const first=state.messages.findIndex(m=>m.role==="ai");
-state.messages.forEach((m,index)=>{const key=String(index)+":"+m.role+":"+m.text;const row=existing.get(key)||document.createElement("div");row.dataset.messageKey=key;row.className="lx-row "+m.role;if(index===newRow&&!existing.has(key))row.classList.add("lx-arriving");if(index===first)row.dataset.characterAnchor="true";else delete row.dataset.characterAnchor;row.querySelector(".lx-tools")?.remove();if(!row.firstElementChild)row.append(messageBubble(m));if(m.role==="ai"&&m.text===replies[1]&&index===state.messages.length-1&&!pending&&!researchRetry&&!state.timedOut){const tools=document.createElement("div");tools.className="lx-tools";tools.append(button("답변 재생성","first",()=>{if(state.timedOut||pending||researchRetry)return;researchRetry=true;render()}));tools.dataset.multiple="false";row.append(tools)}else if(m.role==="ai"&&m.versions&&index===state.messages.length-1&&!pending&&!researchRetry){const tools=document.createElement("div");tools.className="lx-tools";if(m.version>0)tools.append(button("이전 답변","‹",()=>version(index,-1)));tools.append(button("답변 재생성",m.version===0&&m.versions.length===1?"first":"retry",()=>regenerate(index)));if(m.version<m.versions.length-1)tools.append(button("다음 답변","›",()=>version(index,1)));tools.dataset.multiple=String(m.versions.length>1);row.append(tools)}nextRows.push(row)});
+state.messages.forEach((m,index)=>{const key=String(index)+":"+m.role+":"+m.text;const row=existing.get(key)||document.createElement("div");row.dataset.messageKey=key;row.className="lx-row "+m.role;if(index===newRow&&!existing.has(key))row.classList.add("lx-arriving");if(index===first)row.dataset.characterAnchor="true";else delete row.dataset.characterAnchor;row.querySelector(".lx-tools")?.remove();if(!row.firstElementChild)row.append(messageBubble(m));if(m.role==="ai"&&m.versions&&index===state.messages.length-1&&!pending&&!researchRetry&&!state.timedOut&&!m.final){const tools=document.createElement("div");tools.className="lx-tools";if(m.version>0)tools.append(button("이전 답변","‹",()=>version(index,-1)));tools.append(button("답변 재생성",m.version===0&&m.versions.length===1?"first":"retry",()=>regenerate(index)));tools.dataset.multiple=String(m.versions.length>1);row.append(tools)}nextRows.push(row)});
 if(pending||researchRetry){const dots=document.createElement("div");dots.className="lx-loading";dots.setAttribute("aria-label","응답 생성 중");for(let i=0;i<4;i++)dots.append(document.createElement("i"));const row=document.createElement("div");row.className="lx-row ai";row.append(dots);nextRows.push(row)}
 if(state.error){const row=document.createElement("div");row.className="lx-error-row lx-row ai";const e=document.createElement("span");e.className="lx-error";e.textContent=errors[state.error]||errors.general;row.append(e,button("다시 시도","⟲",()=>{if(state.invalidInput)recoverInput();else generate()}));nextRows.push(row)}
 for(const old of previousRows)if(!nextRows.includes(old))old.remove();for(let i=0;i<nextRows.length;i++){if(list.children[i]!==nextRows[i])list.insertBefore(nextRows[i],list.children[i]||null)}
 newRow=-1;updateSendState();$("send").setAttribute("aria-label",pending?"생성 중지":"전송");$("send").replaceChildren();if(pending){const stop=document.createElement("img");stop.src="../../assets/emergency/label-stop.svg";stop.alt="";$("send").append(stop)}else{const a=document.createElement("img");a.src="../../assets/emergency/send.svg";a.alt="";$("send").append(a)}
 updateChatLayout();requestAnimationFrame(()=>{if(bottom&&atBottom)chat.scrollTo({top:chat.scrollHeight,behavior:reduceMotion.matches||!actorInitialized||isPreview?"instant":"smooth"});else chat.scrollTop=previousTop;syncChatMask();positionCharacter();preserve()});preserve()}
-function version(index,delta){if(state.phase!=="chat")return;const m=state.messages[index];m.version=Math.max(0,Math.min(m.versions.length-1,m.version+delta));m.text=m.versions[m.version];render()}
-function regenerate(index){if(state.phase!=="chat")return;const m=state.messages[index];if(!m.versions)return;const opts=m.options||alternatives;const next=opts[m.versions.length%opts.length];if(m.versions.length<opts.length)m.versions.push(next);m.version=(m.version+1)%m.versions.length;m.text=m.versions[m.version];render()}
+function version(index,delta){if(state.phase!=="chat"||state.timedOut||researchRetry||pending)return;const m=state.messages[index];if(!m?.versions||m.final)return;m.version=Math.max(0,Math.min(m.versions.length-1,m.version+delta));m.text=m.versions[m.version];render()}
+function regenerate(index){if(state.phase!=="chat"||state.timedOut||pending||researchRetry)return;const m=state.messages[index];if(!m?.versions||m.final)return;const opts=(m.options||alternatives).slice(0,3);if(opts.length<2)return;const current=opts.indexOf(m.text);const next=opts[(Math.max(0,current)+1)%opts.length];researchRetry=true;clearTimeout(demoTimer);clearTimeout(finalTimer);render();setTimeout(()=>{if(!researchRetry||state.phase!=="chat"||state.timedOut||state.messages[index]!==m)return;researchRetry=false;m.versions=opts.slice();m.version=opts.indexOf(next);m.text=next;newRow=index;render();if(autoDemo){if(state.turn>=exampleUser.length)finalTimer=setTimeout(showFinalLoading,reading(next));else scheduleDemo(reading(next));}},900)}
 
 const autoDemo=!isPreview;
  // Exhibition input is display-only; scripted typing, focus and send remain available.
@@ -162,7 +162,7 @@ const autoDemo=!isPreview;
  }
 
 if(autoDemo)state.manual=false;
-let demoTimer=null,demoFrame=null,typing=false,demoCancelled=false,autoFocus=false;
+let demoTimer=null,demoFrame=null,typing=false,demoCancelled=false,autoFocus=false,demoKeyboardVisible=false;
 const direct=()=>!autoDemo;
 // Fast, fluent two-set keyboard input; hesitations belong between thoughts, not letters.
 // Exhibition demo: very fast Korean typing, with short thinking pauses between turns.
@@ -199,7 +199,7 @@ const recoveryMessages={
 };
 function recoveryOptions(kind,history){const pool=recoveryMessages[kind]||recoveryMessages.unknown;const seen=new Set(history.filter(m=>m.role==="ai").map(m=>m.text));const unused=pool.filter(t=>!seen.has(t));const last=history.filter(m=>m.role==="ai").at(-1)?.text;const choices=unused.length?unused:pool.filter(t=>t!==last);const shuffled=[...choices];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}return shuffled}
 function recoverInput(){if(state.timedOut||state.phase!=="chat"||!state.invalidInput)return;const kind=state.invalidInput;state.error=null;pending=true;render();clearTimeout(timer);timer=setTimeout(()=>{if(state.timedOut||state.phase!=="chat")return;pending=false;state.invalidInput=false;const opts=recoveryOptions(kind,state.messages);const first=opts[0];const all=[first,...(recoveryMessages[kind]||recoveryMessages.unknown).filter(t=>t!==first)];newRow=state.messages.length;state.messages.push({role:"ai",text:first,versions:[first],version:0,options:all});render();input.focus()},2000)}
-function stopDemo(){clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);demoFrame=null;clearKey();typing=false;demoCancelled=true}
+function stopDemo(){clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);demoFrame=null;clearKey();typing=false;demoKeyboardVisible=false;keyboardLayout();demoCancelled=true}
 // Emulate Korean IME composition: onset, vowel, then final consonant.
 function typingFrames(text){
  const onset="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", frames=[];let prefix="";
@@ -215,7 +215,7 @@ function scheduleDemo(delay=520){
   if(demoCancelled||state.phase!=="chat"||state.timedOut||state.error||pending||!$("confirm").hidden)return;
   const strokes=demoStrokes(exampleUser[state.turn]),duration=typingDuration(strokes);
   let previous=-1,lastFlash=-Infinity;
-  typing=true;autoFocus=true;input.focus();autoFocus=false;
+  typing=true;demoKeyboardVisible=true;keyboardLayout();
   const started=performance.now();
   function frame(now){
    if(!typing||demoCancelled||state.phase!=="chat"||state.timedOut)return;
@@ -230,7 +230,7 @@ function scheduleDemo(delay=520){
    }
    if(progress<1){demoFrame=requestAnimationFrame(frame);return}
    demoFrame=null;typing=false;demoTimer=setTimeout(()=>{
-    if(!demoCancelled&&state.phase==="chat"){input.blur();send()}
+    if(!demoCancelled&&state.phase==="chat"){demoKeyboardVisible=false;keyboardLayout();input.blur();send()}
    },SEND_PAUSE);
   }
   demoFrame=requestAnimationFrame(frame);
@@ -238,7 +238,7 @@ function scheduleDemo(delay=520){
 }
 input.addEventListener("beforeinput",e=>{if(autoDemo)e.preventDefault()});
 
-function generate(){if(state.timedOut||state.phase!=="chat")return;clearTimeout(timer);state.error=null;pending=true;render();timer=setTimeout(()=>{pending=false;const forced=query.get("error");if(forced&&errors[forced]&&!state.errorShown&&state.turn>=Number(query.get("errorTurn")||2)){state.errorShown=true;state.error=forced;render();return}const result=direct()?responseOptions(state.messages.filter(m=>m.role==="user").at(-1)?.text||"",state.messages):null;if(result&&!result.options){state.invalidInput=result.intent;state.error="response";render();return}state.invalidInput=false;if(result)state.lastIntent=result.intent;const opts=result?.options||null;const text=opts?(opts.find(t=>!state.messages.some(m=>m.text===t))||opts[0]):(replies[Math.min(state.turn-1,1)]||replies[0]);const m={role:"ai",text};if(opts||state.turn===1){m.versions=[text];m.version=0;if(opts)m.options=[text,...opts.filter(t=>t!==text)]}newRow=state.messages.length;state.messages.push(m);render();if(!direct()){if(state.turn>=exampleUser.length){clearTimeout(finalTimer);finalTimer=setTimeout(showFinalLoading,reading(text));}else scheduleDemo(reading(text));}},direct()?2000:AUTO_REPLY_PAUSE)}
+function generate(){if(state.timedOut||state.phase!=="chat")return;clearTimeout(timer);state.error=null;pending=true;render();timer=setTimeout(()=>{pending=false;const forced=query.get("error");if(forced&&errors[forced]&&!state.errorShown&&state.turn>=Number(query.get("errorTurn")||2)){state.errorShown=true;state.error=forced;render();return}const result=direct()?responseOptions(state.messages.filter(m=>m.role==="user").at(-1)?.text||"",state.messages):null;if(result&&!result.options){state.invalidInput=result.intent;state.error="response";render();return}state.invalidInput=false;if(result)state.lastIntent=result.intent;const opts=result?.options||null;const text=opts?(opts.find(t=>!state.messages.some(m=>m.text===t))||opts[0]):(replies[Math.min(state.turn-1,1)]||replies[0]);const m={role:"ai",text};if(opts||state.turn===1||state.turn===2){m.versions=[text];m.version=0;m.options=opts?[text,...opts.filter(t=>t!==text)].slice(0,3):state.turn===1?alternatives:[text,"연습과 실제 상황이 다르게 느껴지는 건 자연스러워. 상대가 어떤 반응을 보이더라도 네가 용기 내어 말을 건넨다는 사실은 달라지지 않아.","상대의 반응을 미리 확신할 수는 없지만, 짧은 인사나 칭찬 한마디부터 시작해도 괜찮아. 부담을 조금 내려놓자."]}newRow=state.messages.length;state.messages.push(m);render();if(!direct()){if(state.turn>=exampleUser.length){clearTimeout(finalTimer);finalTimer=setTimeout(showFinalLoading,reading(text));}else scheduleDemo(reading(text));}},direct()?2000:AUTO_REPLY_PAUSE)}
 function send(){if(state.phase!=="chat"||state.timedOut)return;clearTimeout(demoTimer);typing=false;if(pending){stopDemo();clearTimeout(timer);pending=false;render();return}const text=input.value.trim();if(!text)return;input.value="";resizeComposer();if(!state.messages.length){clearTimeout(greetingTimer);state.messages.push({role:"ai",text:greeting})}state.invalidInput=false;state.messages.push({role:"user",text});state.turn++;generate()}
 function departure(){requestAnimationFrame(()=>popEmergencyActor(document.getElementById('departure')));$("diamond-glow").hidden=true;clearTimeout(timer);pending=false;state.phase="departure";$("chat-character").hidden=true;root.classList.remove("is-transition");root.classList.add("is-departure");for(const id of ["chat","ready-area","composer"])$(id).hidden=true;$("departure").hidden=false;$("departure-title").textContent=["unsafe","boundary","decline"].includes(state.lastIntent)?"오늘은 여기까지!":state.departureReason==="timeout"?"이제 진짜 가보자":"잘 다녀와!";if(["unsafe","boundary","decline"].includes(state.lastIntent)){$("departure").querySelector("p").textContent="네가 준비됐을 때 다시 시작하자."}clearTimeout(departureTimer);preserve()}
 function positionAt(now=Date.now()){return TRAVEL*Math.min(1,Math.max(0,(now-state.startedAt)/DURATION))}
@@ -251,7 +251,7 @@ function showFinalLoading(){
  clearTimeout(finalTimer);
  finalTimer=setTimeout(()=>{pending=false;showFinal()},FINAL_LOADING);
 }
-function showFinal(){if(state.phase!=="chat"||state.timedOut)return;$("confirm").hidden=true;clearTimeout(finalTimer);clearTimeout(finishDeadline);researchRetry=false;startActorArrival();stopDemo();input.value="";resizeComposer();state.timedOut=true;state.finalShownAt=Date.now();clearTimeout(timer);clearTimeout(greetingTimer);pending=false;state.error=null;newRow=state.messages.length;const finalText=state.lastIntent==="unsafe"||state.lastIntent==="boundary"||state.lastIntent==="decline"?"오늘은 여기까지 해도 괜찮아. 네가 편할 때 다시 도전하자.":replies[2];state.messages.push({role:"ai",text:finalText,versions:[finalText],version:0,options:[finalText,"지금까지 연습한 걸 믿어봐. 완벽하게 말하지 않아도 괜찮아. 심호흡하고 네 속도로 한마디만 건네보자!","부담 갖지 말고 가볍게 시작해봐. 상대의 반응에 맞춰 천천히 이어가면 돼. 작은 시도만으로도 충분해!"]});input.blur();input.readOnly=true;if(!direct()){clearTimeout(finishDeadline);clearTimeout(finalTimer);const motion=$("ready-motion"),t=getComputedStyle(motion).transform;const x=t&&t!=="none"?new DOMMatrixReadOnly(t).m41:positionAt();if(readyAnimation){readyAnimation.onfinish=null;readyAnimation.cancel();readyAnimation=null}state.startedAt=Date.now()-DURATION;setReadyX(x);const settle=motion.animate([{transform:"translate3d("+x+"px,0,0)"},{transform:"translate3d("+TRAVEL+"px,0,0)"}],{duration:reduceMotion.matches?0:Math.max(250,Math.min(1000,(TRAVEL-x)*8)),easing:"ease-out",fill:"forwards"});readyAnimation=settle;settle.onfinish=()=>{setReadyX(TRAVEL);settle.cancel();if(readyAnimation===settle)readyAnimation=null};finalTimer=setTimeout(()=>ready("timeout"),FINAL_READ_HOLD)}render();requestAnimationFrame(()=>{chat.scrollTop=chat.scrollHeight;syncChatMask();positionCharacter()})}
+function showFinal(){if(state.phase!=="chat"||state.timedOut)return;$("confirm").hidden=true;clearTimeout(finalTimer);clearTimeout(finishDeadline);researchRetry=false;startActorArrival();stopDemo();input.value="";resizeComposer();state.timedOut=true;state.finalShownAt=Date.now();clearTimeout(timer);clearTimeout(greetingTimer);pending=false;state.error=null;newRow=state.messages.length;const finalText=state.lastIntent==="unsafe"||state.lastIntent==="boundary"||state.lastIntent==="decline"?"오늘은 여기까지 해도 괜찮아. 네가 편할 때 다시 도전하자.":replies[2];state.messages.push({role:"ai",text:finalText,final:true});input.blur();input.readOnly=true;if(!direct()){clearTimeout(finishDeadline);clearTimeout(finalTimer);const motion=$("ready-motion"),t=getComputedStyle(motion).transform;const x=t&&t!=="none"?new DOMMatrixReadOnly(t).m41:positionAt();if(readyAnimation){readyAnimation.onfinish=null;readyAnimation.cancel();readyAnimation=null}state.startedAt=Date.now()-DURATION;setReadyX(x);const settle=motion.animate([{transform:"translate3d("+x+"px,0,0)"},{transform:"translate3d("+TRAVEL+"px,0,0)"}],{duration:reduceMotion.matches?0:Math.max(250,Math.min(1000,(TRAVEL-x)*8)),easing:"ease-out",fill:"forwards"});readyAnimation=settle;settle.onfinish=()=>{setReadyX(TRAVEL);settle.cancel();if(readyAnimation===settle)readyAnimation=null};finalTimer=setTimeout(()=>ready("timeout"),FINAL_READ_HOLD)}render();requestAnimationFrame(()=>{chat.scrollTop=chat.scrollHeight;syncChatMask();positionCharacter()})}
 function finishTimer(){if(state.phase!=="chat"||state.timedOut)return;showFinal();if(direct())ready("timeout")}
 // Close the keyboard first; start the button travel only after the layout has settled.
 async function waitForKeyboardDismissal(){
@@ -318,7 +318,7 @@ $("composer").addEventListener("submit",e=>{e.preventDefault();if(!autoDemo)send
 $("mic").onclick=()=>{if(autoDemo)return;beginManual();const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return;try{const s=new Speech();s.lang="ko-KR";s.onresult=e=>{input.value=e.results[0][0].transcript;input.dispatchEvent(new Event("input",{bubbles:true}))};s.onerror=()=>{};s.start()}catch{}};
 window.addEventListener("pagehide",preserve);chat.addEventListener("scroll",()=>{state.scroll=chat.scrollTop;syncChatMask();positionCharacter()},{passive:true});
 // Development-only preview states for Figma QA (not a visible production screen).
-const preview=query.get("preview");if(preview){if(["long","scroll","loading","error","regenerate","transition","departure"].includes(preview)){let u1=exampleUser[0],u2=exampleUser[1];if(preview==="scroll"){u1+=" 저 사람 그리고 지금 이어폰 꽂고 음악 듣고 있는 것 같은데 내가 가서 말 걸어도 될까..?";u2="근데 그건 가상 상황 연습이었잖아. 실제 사람이 그러면 나 다시는 앞으로 시도 안 해볼 것 같아.. 아 어떡하지 못 가겠어.. 차라리 안 하고 상처도 안 받는게 나을 것 같아"}state.messages=[{role:"ai",text:greeting},{role:"user",text:u1},{role:"ai",text:replies[0],versions:[replies[0]],version:0}];state.turn=1;if(preview!=="regenerate"){state.messages.push({role:"user",text:u2});state.turn=2;if(!["error","loading"].includes(preview))state.messages.push({role:"ai",text:replies[1]},{role:"ai",text:replies[2]})}if(preview==="error")state.error=query.get("error")||"general";if(preview==="loading"){pending=true;setTimeout(()=>{if(pending)generate()},600)}}if(preview==="input"){state.messages=[{role:"ai",text:greeting}];input.value=exampleUser[0]}if(preview==="confirm"){state.messages=[{role:"ai",text:greeting}];$("confirm").hidden=false;}}
+const preview=query.get("preview");if(preview){if(["long","scroll","loading","error","regenerate","transition","departure"].includes(preview)){let u1=exampleUser[0],u2=exampleUser[1];if(preview==="scroll"){u1+=" 저 사람 그리고 지금 이어폰 꽂고 음악 듣고 있는 것 같은데 내가 가서 말 걸어도 될까..?";u2="근데 그건 가상 상황 연습이었잖아. 실제 사람이 그러면 나 다시는 앞으로 시도 안 해볼 것 같아.. 아 어떡하지 못 가겠어.. 차라리 안 하고 상처도 안 받는게 나을 것 같아"}state.messages=[{role:"ai",text:greeting},{role:"user",text:u1},{role:"ai",text:replies[0],versions:[replies[0]],version:0}];state.turn=1;if(preview!=="regenerate"){state.messages.push({role:"user",text:u2});state.turn=2;if(!["error","loading"].includes(preview))state.messages.push({role:"ai",text:replies[1]},{role:"ai",text:replies[2],final:true})}if(preview==="error")state.error=query.get("error")||"general";if(preview==="loading"){pending=true;setTimeout(()=>{if(pending)generate()},600)}}if(preview==="input"){state.messages=[{role:"ai",text:greeting}];input.value=exampleUser[0]}if(preview==="confirm"){state.messages=[{role:"ai",text:greeting}];$("confirm").hidden=false;}}
 // Fit the original Figma frame as one coordinate space; never individually shift its children.
 function fitFrame(){const w=window.visualViewport?.width??window.innerWidth,h=window.visualViewport?.height??window.innerHeight;root.style.setProperty("--lx-frame-scale",Math.min(w/390,window.innerHeight/844,1));}
 fitFrame();
@@ -352,7 +352,7 @@ function keyboardLayout(){
  const keyboardHeight=focused?Math.max(0,baselineHeight-height):0;
  root.style.setProperty("--layout-height",baselineHeight+"px");
  keyboardOpen=keyboardHeight>100;
- previewKeyboard=focused&&!nativeTouch&&!keyboardOpen;
+ previewKeyboard=autoDemo?demoKeyboardVisible:focused&&!nativeTouch&&!keyboardOpen;
  root.classList.toggle("is-desktop-keyboard",previewKeyboard);
  $("preview-keyboard").hidden=!previewKeyboard;
  root.style.setProperty("--keyboard-offset",keyboardOpen?Math.min(420,keyboardHeight/scale)+"px":"0px");
@@ -360,7 +360,7 @@ function keyboardLayout(){
 }
 input.addEventListener("input",resizeComposer);
 input.addEventListener("focus",()=>{baselineHeight=Math.max(baselineHeight,window.visualViewport?.height||window.innerHeight);keyboardLayout()});
-$("composer").addEventListener("click",e=>{if(!e.target.closest("button")&&state.phase==="chat")input.focus()});
+$("composer").addEventListener("click",e=>{if(!autoDemo&&!e.target.closest("button")&&state.phase==="chat")input.focus()});
 input.addEventListener("blur",()=>{setTimeout(keyboardLayout,250)});
 input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
 window.visualViewport?.addEventListener("resize",keyboardLayout);
@@ -418,7 +418,7 @@ input.addEventListener("keyup",()=>{clearTimeout(previewTimer);previewTimer=setT
 input.addEventListener("blur",clearKey);
 const keyButtons=[];function refreshKeys(){for(const {b,name,label} of keyButtons){let k=touchMode==="ko"?(touchShift?({"ㅂ":"ㅃ","ㅈ":"ㅉ","ㄷ":"ㄸ","ㄱ":"ㄲ","ㅅ":"ㅆ","ㅐ":"ㅒ","ㅔ":"ㅖ"}[label]||label):label):touchMode==="en"?(touchShift?name:name.toLowerCase()):"1234567890@#$%&*()-+!?.,:;".at(keyButtons.findIndex(x=>x.name===name));b.textContent=touchMode==="ko"&&!touchShift?"":k||"";b.dataset.output=k||label;b.classList.toggle("lx-key-relabel",!!b.textContent);b.style.color="";b.style.background="";b.style.fontSize=""}}
 for(const k of keys){const label=labels.find(l=>Math.abs(l.x-k.x)<.01&&Math.abs(l.y-k.y)<8);const b=document.createElement("button");b.type="button";b.tabIndex=-1;b.setAttribute("aria-label",label?.text||k.name);Object.assign(b.style,{left:k.x+"px",top:k.y+"px",width:k.w+"px",height:k.h+"px"});const name=k.name.split(" / ")[1];b.dataset.keyName=name;b.style.setProperty("--key-crop-x",(-k.x)+"px");b.style.setProperty("--key-crop-y",(-k.y)+"px");b.addEventListener("pointerdown",e=>{e.preventDefault();beginManual();showKey(b,name.length===1?b.dataset.output:null);try{b.setPointerCapture(e.pointerId)}catch{}});b.addEventListener("pointerup",()=>{previewTimer=setTimeout(clearKey,70)});b.addEventListener("pointercancel",clearKey);if(name.length===1&&label)keyButtons.push({b,name,label:label.text});b.addEventListener("click",()=>{if(autoDemo)return;beginManual();if(name==="Return"){input.blur();keyboardLayout();return}if(name==="Shift"){touchShift=!touchShift;refreshKeys();return}if(name==="한·영"){touchMode=touchMode==="ko"?"en":"ko";touchShift=false;refreshKeys();return}if(name==="숫자"){touchMode=touchMode==="num"?"ko":"num";refreshKeys();return}if(name==="Delete")touchKey("Delete");else if(name==="Space")touchKey(" ");else if(name.length===1&&label){touchKey(b.dataset.output||label.text);if(touchShift){touchShift=false;refreshKeys()}}else return;input.dispatchEvent(new Event("input",{bubbles:true}));input.focus()});$("keyboard-keys").append(b)}refreshKeys();
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.activeElement===input){input.blur();keyboardLayout()}});
+document.addEventListener("keydown",e=>{if(!autoDemo&&e.key==="Escape"&&document.activeElement===input){input.blur();keyboardLayout()}});
 
 if(autoDemo&&!state.manual)DURATION=demoDuration();if(state.phase==="departure"||preview==="departure")departure();else{state.phase="chat";render();if(resumed){input.value=resumed.draft||"";requestAnimationFrame(()=>{chat.scrollTop=resumed.scroll??chat.scrollHeight;syncScrollEdges(chat)});if(resumed.pending&&state.phase==="chat"&&!state.timedOut&&Date.now()-state.startedAt<DURATION)generate()}if(isPreview){DURATION=60000;const p={long:60,scroll:60,loading:44.55,error:44.55,regenerate:13.19,transition:30,input:3.57,confirm:0};state.startedAt=Date.now()-(p[preview]||0)*1000;setReadyX(positionAt());if(preview==="transition")ready();if(preview==="greeting")showGreeting();if(preview==="input")input.focus()}else{if(state.timedOut){input.value="";input.readOnly=true;pending=false;setReadyX(TRAVEL);render();finalTimer=setTimeout(()=>ready("timeout"),Math.max(0,FINAL_READ_HOLD-(Date.now()-(state.finalShownAt||0))))}else{tick();if(!state.timedOut){if(!state.messages.length)greetingTimer=setTimeout(showGreeting,100);else if(autoDemo&&!state.manual&&!pending){input.value="";scheduleDemo(900)}}}}}
 
