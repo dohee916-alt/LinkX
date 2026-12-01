@@ -1,15 +1,111 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual"><title>LinkX · 긴급대화</title><link rel="stylesheet" href="../../shared/tokens.css"><link rel="stylesheet" href="style.css?v=gentle-actor-20261201"><style>.lx-nav #saved{transition:transform 100ms cubic-bezier(.2,.8,.2,1),opacity 100ms}.lx-nav #saved:active,.lx-nav #saved.lx-pressed{transform:scale(.97);opacity:.65}</style><style>.lx-emergency .lx-emergency-title{position:absolute;left:50%;top:1.12px;transform:translateX(-50%);font-family:"IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;font-size:16.96px;font-weight:600;line-height:1.4;letter-spacing:-.339px;color:#e0d7fc;white-space:nowrap;pointer-events:none}.lx-emergency.is-departure .lx-emergency-title{display:none}</style><style>.lx-emergency .lx-confirm-card>img.lx-confirm-actor{left:42.4px;top:12px;width:232px;height:448.6px;transform:rotate(-1.65deg);object-fit:contain;transform-origin:50% 50%;animation:lx-confirm-hover 3.2s ease-in-out infinite}@keyframes lx-confirm-hover{0%,100%{transform:translateY(0) rotate(-1.65deg)}50%{transform:translateY(-4px) rotate(-1deg)}}@media(prefers-reduced-motion:reduce){.lx-emergency .lx-confirm-card>img.lx-confirm-actor{animation:none}}</style><style>
-.lx-emergency #confirm{background:rgba(23,26,56,.4);backdrop-filter:blur(2px);z-index:20}
-.lx-emergency #confirm .lx-confirm-card{position:absolute;inset:0;width:390px;height:844px;transform:none;animation:lx-confirm-sheet-in .35s cubic-bezier(.2,.8,.2,1) both}
-.lx-emergency #confirm .lx-confirm-card>img.lx-confirm-actor{left:42px;top:210px;width:306px;height:432px;object-fit:fill;transform:none;animation:none;pointer-events:none}
-.lx-emergency #confirm .lx-confirm-panel{position:absolute;left:39px;top:413px;width:309px;height:137px;border-radius:27px;background:rgba(255,255,255,.8);border:1px solid #F8F3E6;box-shadow:inset 0 0 20px #F8F3E6;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:29px 0 0;gap:13px}
-.lx-emergency #confirm .lx-confirm-panel h2{position:static;transform:none;width:auto;height:auto;margin:0;font:600 17px/1.4 "IBM Plex Sans KR",sans-serif;color:#192d90}
-.lx-emergency #confirm .lx-confirm-panel>div{position:static;display:flex;gap:15px}
-.lx-emergency #confirm .lx-confirm-panel button{position:relative;width:110px;min-width:110px;height:40px;min-height:40px;border-radius:100px;font:600 15px/1.4 "IBM Plex Sans KR",sans-serif;display:flex;align-items:center;justify-content:center;gap:5px;background-image:none}
-.lx-emergency #confirm #leave{background:#fff;color:#192d90;border:1px solid rgba(25,45,144,.6);box-shadow:inset 0 0 6px rgba(25,45,144,.6)}
-.lx-emergency #confirm #continue{background:var(--lx-gradient);background-image:url("../../assets/emergency/primary.svg"),var(--lx-gradient);background-size:100% 100%;color:#fff;border:1px solid #F8F3E6;box-shadow:inset 0 0 10px var(--lx-cream)}
-.lx-emergency #confirm #continue .lx-flame{position:static;width:15px;height:15px;flex:none}
+.lx-emergency #confirm {
+  background: transparent;
+  backdrop-filter: none;
+  z-index: 20;
+}
+
+.lx-emergency #confirm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(53,66,138,.7);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.lx-emergency #confirm .lx-confirm-card {
+  position: absolute;
+  inset: 0;
+  width: 390px;
+  height: 844px;
+  transform: none;
+  animation: lx-confirm-sheet-in .35s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.lx-emergency #confirm .lx-confirm-card > img.lx-confirm-actor {
+  left: 42px;
+  top: 210px;
+  width: 306px;
+  height: 432px;
+  object-fit: cover;
+  transform: none;
+  animation: none;
+  pointer-events: none;
+}
+
+.lx-emergency #confirm .lx-confirm-panel {
+  position: absolute;
+  left: 39px;
+  top: 413px;
+  width: 309px;
+  height: 137px;
+  border-radius: 27.04px;
+  background: rgba(255,255,255,.8);
+  border: 1px solid #F8F3E6;
+  box-shadow: inset 0 0 20px #F8F3E6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 26px 9px;
+  gap: 13px;
+}
+
+.lx-emergency #confirm .lx-confirm-panel h2 {
+  position: static;
+  transform: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  font: 600 17px/1.4 "IBM Plex Sans KR",sans-serif;
+  color: #352897;
+}
+
+.lx-emergency #confirm .lx-confirm-panel > div {
+  position: static;
+  display: flex;
+  width: 250px;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lx-emergency #confirm .lx-confirm-panel button {
+  position: relative;
+  width: 120px;
+  min-width: 120px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 100px;
+  font: 600 15px/1.4 "IBM Plex Sans KR",sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-image: none;
+}
+
+.lx-emergency #confirm #leave {
+  background: #FFFFFF;
+  color: #352897;
+  border: 1px solid rgba(53,40,151,.6);
+  box-shadow: inset 0 0 6px rgba(53,40,151,.6);
+}
+
+.lx-emergency #confirm #continue {
+  background: #352897;
+  color: #FFFFFF;
+  border: 1px solid #F8F3E6;
+  box-shadow: inset 0 0 10px #F8F3E6;
+}
+
+.lx-emergency #confirm #continue .lx-flame {
+  position: static;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
 @keyframes lx-confirm-sheet-in{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.lx-emergency #confirm .lx-confirm-card{animation:none}}
 </style><style>.lx-emergency #confirm .lx-confirm-card>img.lx-confirm-actor{z-index:0}.lx-emergency #confirm .lx-confirm-panel{z-index:1}</style></head>
