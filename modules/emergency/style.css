@@ -321,7 +321,7 @@
 
 /* Exact roleplay completion sparkles, centred on the existing departure breath rings. */
 .lx-departure .lx-depart-sparkles{position:absolute;left:-25.2px;top:-25.2px;width:300px;height:300px;pointer-events:none;overflow:visible}
-.lx-departure .lx-depart-spark{fill:#F8F3E6;transform-box:fill-box;transform-origin:center;animation:lx-depart-twinkle 1.8s ease-in-out infinite;opacity:0}
+.lx-departure .lx-depart-spark{fill:#F8F3E6;transform-box:fill-box;transform-origin:center;animation:lx-depart-twinkle 1.8s ease-in-out infinite;opacity:0;filter:blur(.65px);scale:.75}
 @keyframes lx-depart-twinkle { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 35% { opacity: 1; transform: scale(1.15) rotate(20deg); } 60% { opacity: .85; transform: scale(.9) rotate(35deg); } }
 .lx-emergency #ending-character{will-change:transform}
 @media(prefers-reduced-motion:reduce){.lx-departure .lx-depart-spark{animation:none;opacity:.65}}
