@@ -10,10 +10,8 @@ jobs:
       - name: Download official IBM Plex Sans KR fonts
         run: |
           mkdir fonts
-          for w in Thin ExtraLight Light Regular Medium SemiBold Bold; do
-            curl --fail --location --retry 2 "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsanskr/IBMPlexSansKR-${w}.ttf" -o "fonts/IBMPlexSansKR-${w}.ttf"
-          done
-          curl --fail --location "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsanskr/OFL.txt" -o fonts/OFL.txt
+          curl --fail --location --retry 2 "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth%2Cwght%5D.ttf" -o fonts/IBMPlexSans-variable.ttf
+          curl --fail --location "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/OFL.txt" -o fonts/OFL-Sans.txt
       - uses: actions/upload-artifact@v4
         with:
           name: IBM-Plex-Sans-KR
