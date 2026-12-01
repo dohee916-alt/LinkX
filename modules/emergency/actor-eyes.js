@@ -111,7 +111,7 @@ async function init(){
  add(64,t=>closing(half,clean,closed,t));add(64,()=>closed);add(96,t=>closing(half,clean,closed,1-t));add(48,t=>blend(half,open,t));
  const total=frames.at(-1).at;
  const endingDisplay=canvas(open.width,open.height),endingCtx=endingDisplay.getContext('2d');
- endingDisplay.className='actor-eye-animation';endingDisplay.setAttribute('aria-hidden','true');Object.assign(endingDisplay.style,display.style);
+ endingDisplay.className='actor-eye-animation';endingDisplay.setAttribute('aria-hidden','true');endingDisplay.style.cssText=display.style.cssText;
  function paint(p){ctx.putImageData(p,0,0);endingCtx.putImageData(p,0,0)}
  function visible(){return !actor.hidden||(endingActor&&!endingActor.hidden)}
  paint(open);actor.append(display);original.style.display='none';
