@@ -82,8 +82,7 @@
 
 /* Figma 752:63122 / 752:63203: exact frame-local icon placement. */
 .saved-frame > header #back{left:16px;top:58px;width:24px;height:24px}
-.saved-frame[data-tab=emergency] > header #home{left:346px;top:57px}
-.saved-frame[data-tab=saved] > header #home{left:344px;top:57px}
+.saved-frame[data-tab=emergency] > header #home,.saved-frame[data-tab=saved] > header #home{left:344px;top:57px}
 
 /* Exact Figma 1602:6551 — 338 × 36, x26 y763. */
 .saved-frame #undo-snackbar{position:absolute;left:26px;top:763px;width:338px;height:36px;border-radius:14px;background:#352897;box-shadow:inset 0 0 7px rgb(97.3% 95.3% 90.2%),0 4px 10px rgba(81.6,89.25,135.15,.22);z-index:8;overflow:visible}
