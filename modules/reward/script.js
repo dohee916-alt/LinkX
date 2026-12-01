@@ -2,7 +2,7 @@
 // Drag to move, pinch (touch) / ctrl+wheel (trackpad) to zoom, +/- buttons kept.
 import {getStore} from "../../shared/store.js";
 import {navigate, registerRoute} from "../../shared/navigation.js";
-import {REWARDS, unlockedIds, sortedRewards, recordFor} from "./data.js";
+import {REWARDS, unlockedIds, sortedRewards, recordFor} from "./data.js?v=reward-map-20261201i";
 
 const $=id=>document.getElementById(id);
 const W=390, H=844, CW=1000, CH=1500;
