@@ -151,7 +151,7 @@ function openNative(id){
     Object.defineProperty(a,'loadReward',{get:()=>API.loadReward,configurable:true});
     if(id!=='reward-1')a.previewState(id);
   });
-  frame.src='native-flow.html?embedded=1&step=3&v=reward-font-20261201-ccdd5df#reward';
+  frame.src='native-flow.html?embedded=1&step=3&v=reward-align-20261201#reward';
   phone.appendChild(frame);
 }
 const forced = new URLSearchParams(location.search).get('force'); // 확인용: ?force=loading | error
