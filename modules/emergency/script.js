@@ -146,7 +146,7 @@ for(const old of previousRows)if(!nextRows.includes(old))old.remove();for(let i=
 newRow=-1;updateSendState();$("send").setAttribute("aria-label",pending?"생성 중지":"전송");$("send").replaceChildren();if(pending){const stop=document.createElement("img");stop.src="../../assets/emergency/label-stop.svg";stop.alt="";$("send").append(stop)}else{const a=document.createElement("img");a.src="../../assets/emergency/send.svg";a.alt="";$("send").append(a)}
 updateChatLayout();requestAnimationFrame(()=>{if(bottom&&atBottom)chat.scrollTo({top:chat.scrollHeight,behavior:reduceMotion.matches||!actorInitialized||isPreview?"instant":"smooth"});else chat.scrollTop=previousTop;syncChatMask();positionCharacter();preserve()});preserve()}
 function version(index,delta){if(state.phase!=="chat"||state.timedOut||researchRetry||pending)return;const m=state.messages[index];if(!m?.versions||m.final)return;m.version=Math.max(0,Math.min(m.versions.length-1,m.version+delta));m.text=m.versions[m.version];render()}
-function regenerate(index){if(state.phase!=="chat"||state.timedOut||pending||researchRetry)return;const m=state.messages[index];if(!m?.versions||m.final)return;const opts=(m.options||alternatives).slice(0,3);if(opts.length<2)return;const current=opts.indexOf(m.text);const next=opts[(Math.max(0,current)+1)%opts.length];researchRetry=true;clearTimeout(demoTimer);clearTimeout(finalTimer);render();setTimeout(()=>{if(!researchRetry||state.phase!=="chat"||state.timedOut||state.messages[index]!==m)return;researchRetry=false;m.versions=opts.slice();m.version=opts.indexOf(next);m.text=next;newRow=index;render();if(autoDemo){if(state.turn>=exampleUser.length)finalTimer=setTimeout(showFinalLoading,reading(next));else scheduleDemo(reading(next));}},900)}
+function regenerate(index){if(state.phase!=="chat"||state.timedOut||pending||researchRetry)return;const m=state.messages[index];if(!m?.versions||m.final)return;const opts=(m.options||alternatives).slice(0,3);if(opts.length<2)return;const current=opts.indexOf(m.text);const next=opts[(Math.max(0,current)+1)%opts.length];researchRetry=true;pauseDemoTyping();clearTimeout(finalTimer);render();setTimeout(()=>{if(!researchRetry||state.phase!=="chat"||state.timedOut||state.messages[index]!==m)return;researchRetry=false;m.versions=opts.slice();m.version=opts.indexOf(next);m.text=next;newRow=index;render();if(autoDemo){if(state.turn>=exampleUser.length)finalTimer=setTimeout(showFinalLoading,reading(next));else scheduleDemo(demoCheckpoint?650:reading(next));}},900)}
 
 const autoDemo=!isPreview;
  // Exhibition input is display-only; scripted typing, focus and send remain available.
@@ -165,6 +165,8 @@ const autoDemo=!isPreview;
 
 if(autoDemo)state.manual=false;
 let demoTimer=null,demoFrame=null,typing=false,demoCancelled=false,autoFocus=false,demoKeyboardVisible=false;
+let demoCheckpoint=null; // Last completed IME stroke for the current user turn.
+function pauseDemoTyping(){clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);demoFrame=null;typing=false;clearKey();}
 const direct=()=>!autoDemo;
 // Fast, fluent two-set keyboard input; hesitations belong between thoughts, not letters.
 // Exhibition demo: very fast Korean typing, with short thinking pauses between turns.
@@ -201,7 +203,7 @@ const recoveryMessages={
 };
 function recoveryOptions(kind,history){const pool=recoveryMessages[kind]||recoveryMessages.unknown;const seen=new Set(history.filter(m=>m.role==="ai").map(m=>m.text));const unused=pool.filter(t=>!seen.has(t));const last=history.filter(m=>m.role==="ai").at(-1)?.text;const choices=unused.length?unused:pool.filter(t=>t!==last);const shuffled=[...choices];for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}return shuffled}
 function recoverInput(){if(state.timedOut||state.phase!=="chat"||!state.invalidInput)return;const kind=state.invalidInput;state.error=null;pending=true;render();clearTimeout(timer);timer=setTimeout(()=>{if(state.timedOut||state.phase!=="chat")return;pending=false;state.invalidInput=false;const opts=recoveryOptions(kind,state.messages);const first=opts[0];const all=[first,...(recoveryMessages[kind]||recoveryMessages.unknown).filter(t=>t!==first)];newRow=state.messages.length;state.messages.push({role:"ai",text:first,versions:[first],version:0,options:all});render();input.focus()},2000)}
-function stopDemo(){clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);demoFrame=null;clearKey();typing=false;demoKeyboardVisible=false;keyboardLayout();demoCancelled=true}
+function stopDemo(){pauseDemoTyping();demoCheckpoint=null;demoKeyboardVisible=false;keyboardLayout();demoCancelled=true}
 // Emulate Korean IME composition: onset, vowel, then final consonant.
 function typingFrames(text){
  const onset="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", frames=[];let prefix="";
@@ -211,16 +213,17 @@ function typingFrames(text){
  }return frames;
 }
 function scheduleDemo(delay=520){
- if(!autoDemo||demoCancelled||state.phase!=="chat"||state.timedOut||state.error||pending||state.turn>=exampleUser.length||!$("confirm").hidden)return;
+ if(!autoDemo||demoCancelled||researchRetry||state.phase!=="chat"||state.timedOut||state.error||pending||state.turn>=exampleUser.length||!$("confirm").hidden)return;
  clearTimeout(demoTimer);cancelAnimationFrame(demoFrame);
  demoTimer=setTimeout(()=>{
-  if(demoCancelled||state.phase!=="chat"||state.timedOut||state.error||pending||!$("confirm").hidden)return;
+  if(demoCancelled||researchRetry||state.phase!=="chat"||state.timedOut||state.error||pending||!$("confirm").hidden)return;
   const strokes=demoStrokes(exampleUser[state.turn]),duration=typingDuration(strokes);
-  let previous=-1,lastFlash=-Infinity;
+  let previous=demoCheckpoint?.turn===state.turn?demoCheckpoint.index:-1,lastFlash=-Infinity;
+  const resumeOffset=Math.max(0,previous+1)*duration/strokes.length;
   typing=true;demoKeyboardVisible=true;keyboardLayout();
-  const started=performance.now();
+  const started=performance.now()-resumeOffset;
   function frame(now){
-   if(!typing||demoCancelled||state.phase!=="chat"||state.timedOut||!$("confirm").hidden)return;
+   if(!typing||demoCancelled||researchRetry||state.phase!=="chat"||state.timedOut||!$("confirm").hidden)return;
    const progress=Math.min(1,(now-started)/duration);
    const idx=Math.min(strokes.length-1,Math.floor(progress*strokes.length));
    if(idx!==previous){
@@ -228,11 +231,11 @@ function scheduleDemo(delay=520){
     input.setSelectionRange(input.value.length,input.value.length);
     input.dispatchEvent(new Event("input",{bubbles:true}));
     if(now-lastFlash>=95||progress===1){flashKey(strokes[idx].key);lastFlash=now}
-    previous=idx;
+    previous=idx;demoCheckpoint={turn:state.turn,index:idx};
    }
    if(progress<1){demoFrame=requestAnimationFrame(frame);return}
    demoFrame=null;typing=false;demoTimer=setTimeout(()=>{
-    if(!demoCancelled&&state.phase==="chat"&&$("confirm").hidden){demoKeyboardVisible=false;keyboardLayout();input.blur();send()}
+    if(!demoCancelled&&!researchRetry&&state.phase==="chat"&&$("confirm").hidden){demoCheckpoint=null;demoKeyboardVisible=false;keyboardLayout();input.blur();send()}
    },SEND_PAUSE);
   }
   demoFrame=requestAnimationFrame(frame);
@@ -241,7 +244,7 @@ function scheduleDemo(delay=520){
 input.addEventListener("beforeinput",e=>{if(autoDemo)e.preventDefault()});
 
 function generate(){if(state.timedOut||state.phase!=="chat")return;clearTimeout(timer);state.error=null;pending=true;render();timer=setTimeout(()=>{pending=false;const forced=query.get("error");if(forced&&errors[forced]&&!state.errorShown&&state.turn>=Number(query.get("errorTurn")||2)){state.errorShown=true;state.error=forced;render();return}const result=direct()?responseOptions(state.messages.filter(m=>m.role==="user").at(-1)?.text||"",state.messages):null;if(result&&!result.options){state.invalidInput=result.intent;state.error="response";render();return}state.invalidInput=false;if(result)state.lastIntent=result.intent;const opts=result?.options||null;const text=opts?(opts.find(t=>!state.messages.some(m=>m.text===t))||opts[0]):(replies[Math.min(state.turn-1,1)]||replies[0]);const m={role:"ai",text};if(opts||state.turn===1||state.turn===2){m.versions=[text];m.version=0;m.options=opts?[text,...opts.filter(t=>t!==text)].slice(0,3):state.turn===1?alternatives:[text,"연습과 실제 상황이 다르게 느껴지는 건 자연스러워. 상대가 어떤 반응을 보이더라도 네가 용기 내어 말을 건넨다는 사실은 달라지지 않아.","상대의 반응을 미리 확신할 수는 없지만, 짧은 인사나 칭찬 한마디부터 시작해도 괜찮아. 부담을 조금 내려놓자."]}newRow=state.messages.length;state.messages.push(m);render();if(!direct()){if(state.turn>=exampleUser.length){clearTimeout(finalTimer);finalTimer=setTimeout(showFinalLoading,reading(text));}else scheduleDemo(reading(text));}},direct()?2000:AUTO_REPLY_PAUSE)}
-function send(){if(state.phase!=="chat"||state.timedOut)return;clearTimeout(demoTimer);typing=false;if(pending){stopDemo();clearTimeout(timer);pending=false;render();return}const text=input.value.trim();if(!text)return;input.value="";resizeComposer();if(!state.messages.length){clearTimeout(greetingTimer);state.messages.push({role:"ai",text:greeting})}state.invalidInput=false;state.messages.push({role:"user",text});state.turn++;generate()}
+function send(){if(state.phase!=="chat"||state.timedOut||researchRetry||!$("confirm").hidden)return;clearTimeout(demoTimer);typing=false;demoCheckpoint=null;if(pending){stopDemo();clearTimeout(timer);pending=false;render();return}const text=input.value.trim();if(!text)return;input.value="";resizeComposer();if(!state.messages.length){clearTimeout(greetingTimer);state.messages.push({role:"ai",text:greeting})}state.invalidInput=false;state.messages.push({role:"user",text});state.turn++;generate()}
 function departure(){requestAnimationFrame(()=>popEmergencyActor(document.getElementById('departure')));$("diamond-glow").hidden=true;clearTimeout(timer);pending=false;state.phase="departure";$("chat-character").hidden=true;root.classList.remove("is-transition");root.classList.add("is-departure");for(const id of ["chat","ready-area","composer"])$(id).hidden=true;$("departure").hidden=false;$("departure-title").textContent=["unsafe","boundary","decline"].includes(state.lastIntent)?"오늘은 여기까지!":state.departureReason==="timeout"?"이제 진짜 가보자":"잘 다녀와!";if(["unsafe","boundary","decline"].includes(state.lastIntent)){$("departure").querySelector("p").textContent="네가 준비됐을 때 다시 시작하자."}clearTimeout(departureTimer);preserve()}
 function positionAt(now=Date.now()){return TRAVEL*Math.min(1,Math.max(0,(now-state.startedAt)/DURATION))}
 let readyAnimation=null,finishDeadline=null;function setReadyX(x){$("ready-motion").style.transform="translate3d("+x+"px,0,0)"}
