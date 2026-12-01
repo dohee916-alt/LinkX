@@ -173,7 +173,7 @@ function openReward(id,from){
     $("earned-modal").hidden=true;$("locked-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);$("close-locked").focus();return;
   }
   if(record?.reflection){                       // M04 (05 첫마디 명사수)
-    $("em-art").src=art(id);$("em-over").textContent="MISSION "+pad(id);$("em-title").textContent=reward.name;
+    $("em-art").src=art(id);$("em-over").textContent="QUEST/"+pad(id);$("em-title").textContent=reward.name;
     $("em-desc").textContent=reward.meaning||"";
     const mission=record.missionTitle||reward.mission||"";$("em-mission-box").hidden=!mission;$("em-mission").textContent=mission;
     $("em-summary").textContent=record.reflection;

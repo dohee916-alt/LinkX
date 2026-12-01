@@ -181,3 +181,6 @@ button:focus-visible{outline:2px solid #fbe68e;outline-offset:3px}
 .lx-recap .lx-primary{flex:none}
 @media (prefers-reduced-motion:reduce){.lx-primary,.lx-text-btn{transition:none}}
 #record-mission{margin:20px 0!important}/* M12: title → mission → first card spacing = 20 / 20 (Figma) */
+
+/* M04 overline = team QUEST style (Figma: IBM Plex Sans SemiBold 11, letter-spacing 80%, line-height 140%, #E0D7FC) */
+.lx-quest{margin:0;font-family:"IBM Plex Sans","IBM Plex Sans KR",sans-serif;font-size:11px;line-height:15.4px;font-weight:600;letter-spacing:.8em;margin-right:-.8em;color:#E0D7FC}
