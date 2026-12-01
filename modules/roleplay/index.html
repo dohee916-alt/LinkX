@@ -585,7 +585,63 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 2px; }
 
   let toastTimer;
   function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000); }
+const RP_KEY = 'linkx:roleplay';
 
+function moveTo(path, values = {}) {
+  const url = new URL(path, location.href);
+
+  for (const [key, value] of Object.entries(values)) {
+    url.searchParams.set(key, String(value));
+  }
+
+  try {
+    if (
+      parent !== window &&
+      typeof parent.linkxTransitionNavigate === 'function' &&
+      parent.linkxTransitionNavigate(url.href, window)
+    ) return;
+  } catch {}
+
+  location.assign(url.href);
+}
+
+function leave(kind) {
+  clearTimers();
+  stopConstellation();
+
+  if (kind === 'save' || kind === 'star') {
+    sessionStorage.setItem(
+      RP_KEY,
+      JSON.stringify({ state, suggestShown })
+    );
+  } else {
+    sessionStorage.removeItem(RP_KEY);
+  }
+
+  if (kind === 'save') {
+    moveTo('../textmode/index.html', { entry: 'paused' });
+  }
+
+  if (kind === 'no') {
+    moveTo('../textmode/index.html', { n: 5 });
+  }
+
+  if (kind === 'feedback') {
+    sessionStorage.setItem('linkx:guidedFlow', 'practice');
+    moveTo('../textmode/index.html', { entry: 'finished' });
+  }
+
+  if (kind === 'star') {
+    const back = new URL('./index.html', location.href);
+    back.searchParams.set('resume', '1');
+
+    moveTo('../saved/index.html', {
+      tab: 'saved',
+      preview: 'empty',
+      returnTo: back.href
+    });
+  }
+}
   /* ── 버튼 ─────────────────────────────────────── */
   mic.addEventListener('click', () => {
     if (state === 'start' || state === 'regen') go('input');
@@ -596,8 +652,8 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 2px; }
     const act = b.dataset.act;
     if (act === 'stop') go('regen');     // 정지 → 시작 화면, 답변 다시 생성하기 또는 재입력
     if (act === 'regen') go('gen');      // 답변 다시 생성하기
-    if (act === 'save') toast(LINKS.save);
-    if (act === 'no') toast(LINKS.no);
+    if (act === 'save') leave('save');
+    if (act === 'no') leave('no');
   });
 
   /* ── 뒤로가기 팝업: X · 팝업 바깥 · Esc 로 닫으면 원래 화면 ── */
@@ -616,7 +672,7 @@ button:focus-visible { outline: 2px solid var(--c-cream); outline-offset: 2px; }
   $('#btnClose').addEventListener('click', openModal);
   $('#modalClose').addEventListener('click', e => { e.stopPropagation(); closeModal(); });
   modal.addEventListener('click', e => { if (!e.target.closest('.popup-card')) closeModal(); });
-  $('#btnStar').addEventListener('click', () => toast(LINKS.star));
+  $('#btnStar').addEventListener('click', () => leave('star'));
 
   /* ── 키보드 (발표·점검용) ── */
   document.addEventListener('keydown', e => {
