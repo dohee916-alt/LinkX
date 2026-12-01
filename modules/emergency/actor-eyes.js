@@ -140,20 +140,94 @@ async function init(){
 }
 init().catch(e=>console.warn('Emergency eye animation preparation failed',e));
 
-// Departure: preserve the original open-eye body, animate only the eye region.
-function initDepartureEyes(){
- const section=document.getElementById('departure'), overlay=section?.querySelector('.lx-depart-character-half');
- if(!section||!overlay)return;
- let timer=0,blink=null,active=false;
+// Departure: use the same open/half/closed interpolated blink timing as the chat.
+async function initDepartureEyes(){
+ const section=document.getElementById('departure');
+ const original=section?.querySelector('.lx-depart-character-open'),halfImage=section?.querySelector('.lx-depart-character-half');
+ if(!section||!original||!halfImage)return;
+ await Promise.all([original.decode(),halfImage.decode()]);
+ const w=original.naturalWidth,h=original.naturalHeight;
+ if(w!==1099||h!==1431||halfImage.naturalWidth!==w||halfImage.naturalHeight!==h)throw Error('Unexpected pointing asset dimensions');
+ // Preserve all body pixels; only the near eye changes.
+ const X=432,Y=420,W=158,H=158,cx=513-X,cy=498-Y;
+ const layer=canvas(w,h),ctx=layer.getContext('2d',{willReadFrequently:true});
+ layer.className='lx-depart-character lx-depart-character-open';layer.setAttribute('aria-hidden','true');
+ ctx.drawImage(original,0,0);
+ const open=ctx.getImageData(X,Y,W,H);
+ const hp=canvas(W,H),hc=hp.getContext('2d',{willReadFrequently:true});
+ hc.drawImage(halfImage,X,Y,W,H,0,0,W,H);
+ const sourceHalf=hc.getImageData(0,0,W,H);
+ function weight(x,y){
+  const ellipse=1-Math.hypot((x-cx)/65,(y-cy)/64);
+  const lash=1-Math.hypot((x-(466-X))/19,(y-(455-Y))/25);
+  return clamp(Math.max(ellipse,lash)/.13);
+ }
+ const half=copy(open),clean=copy(open);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=(y*W+x)*4,a=weight(x,y);if(a<=0)continue;
+  const l=sample(open,3,y),r=sample(open,W-4,y),u=clamp((x-3)/(W-7));
+  for(let j=0;j<3;j++){
+   half.data[i+j]=open.data[i+j]*(1-a)+sourceHalf.data[i+j]*a;
+   clean.data[i+j]=open.data[i+j]*(1-a)+(l[j]*(1-u)+r[j]*u)*a;
+  }
+ }
+ const mask=canvas(W,H),mc=mask.getContext('2d');
+ mc.save();mc.translate(cx,cy+6);mc.rotate(23*Math.PI/180);
+ mc.strokeStyle='#fff8ff';mc.lineWidth=7;mc.lineCap='round';mc.lineJoin='round';
+ mc.beginPath();mc.moveTo(-43,-5);mc.quadraticCurveTo(0,24,43,-5);mc.stroke();
+ mc.beginPath();mc.moveTo(-42,-5);mc.lineTo(-56,-13);mc.stroke();
+ mc.restore();
+ const cc=canvas(W,H),ccx=cc.getContext('2d',{willReadFrequently:true});
+ ccx.putImageData(clean,0,0);ccx.drawImage(mask,0,0);
+ const closed=ccx.getImageData(0,0,W,H);
+ for(let i=3;i<closed.data.length;i+=4)closed.data[i]=open.data[i];
+ function mix(a,b,t){
+  const out=copy(a),u=ease(t);
+  for(let i=0;i<out.data.length;i+=4)for(let j=0;j<3;j++)out.data[i+j]=a.data[i+j]*(1-u)+b.data[i+j]*u;
+  return out;
+ }
+ function close(t){
+  if(t<=0)return half;if(t>=1)return closed;
+  const a=ease(t),factor=1-.87*a,angle=23*Math.PI/180,co=Math.cos(angle),si=Math.sin(angle),out=copy(clean);
+  const join=ease(clamp((a-.38)/.62));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const i=(y*W+x)*4;if(weight(x,y)<=0)continue;
+   const dx=x-cx,dy=y-cy,u=co*dx+si*dy,v=-si*dx+co*dy;
+   const sv=(v-6*a)/factor,sx=cx+co*u-si*sv,sy=cy+si*u+co*sv;
+   const k=weight(sx,sy),src=sample(half,sx,sy),bg=sample(clean,sx,sy);
+   for(let j=0;j<3;j++){
+    const warped=clamp(clean.data[i+j]+(src[j]-bg[j])*k,0,255);
+    out.data[i+j]=warped*(1-join)+closed.data[i+j]*join;
+   }
+  }
+  return out;
+ }
+ const frames=[],add=(duration,fn)=>{const n=Math.max(2,Math.round(duration/16));for(let i=1;i<=n;i++)frames.push({at:(frames.at(-1)?.at||0)+duration/n,p:fn(i/n)})};
+ add(48,t=>mix(open,half,t));add(64,close);add(64,()=>closed);add(96,t=>close(1-t));add(48,t=>mix(half,open,t));
+ const total=frames.at(-1).at;
+ function paint(p){ctx.putImageData(p,X,Y)}
+ paint(open);halfImage.after(layer);original.style.display='none';halfImage.style.display='none';
+ let timer=0,raf=0,active=false;
  const canBlink=()=>!section.hidden&&!document.hidden&&!reduced.matches;
- function stop(){clearTimeout(timer);blink?.cancel();blink=null;overlay.style.opacity='0';active=false}
+ function stop(){clearTimeout(timer);cancelAnimationFrame(raf);paint(open);active=false}
  function schedule(delay=1400+Math.random()*1300){
   clearTimeout(timer);if(!canBlink())return;
-  timer=setTimeout(()=>{if(!canBlink()){stop();return}blink=overlay.animate([{opacity:0,offset:0},{opacity:1,offset:.18},{opacity:1,offset:.55},{opacity:0,offset:1}],{duration:320,easing:'ease-in-out'});blink.onfinish=()=>{blink=null;schedule()};},delay);
+  timer=setTimeout(()=>{
+   if(!canBlink()){stop();return}
+   const start=performance.now();let last=-1;
+   function tick(now){
+    if(!canBlink()){stop();return}
+    const elapsed=now-start;if(elapsed>=total){paint(open);schedule();return}
+    let i=frames.findIndex(f=>f.at>=elapsed);if(i<0)i=frames.length-1;
+    if(i!==last){paint(frames[i].p);last=i}
+    raf=requestAnimationFrame(tick);
+   }
+   raf=requestAnimationFrame(tick);
+  },delay);
  }
  function sync(){if(!canBlink()){stop();return}if(!active){active=true;schedule(650)}}
  new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['hidden']});
  document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);window.addEventListener('pagehide',stop);
- overlay.decode().then(sync).catch(e=>console.warn('Departure eye asset failed',e));
+ sync();
 }
-initDepartureEyes();
+initDepartureEyes().catch(e=>console.warn('Departure eye animation preparation failed',e));
