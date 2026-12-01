@@ -47,7 +47,8 @@ function updateActor(now){
  const end=$("ending-character"),still=reduceMotion.matches;
  let goal=first?{...first}:null;
  let entryVisible=false,dx=0,dy=0,tilt=0,sx=1,sy=1;
- const tx=bx+1.06088731*138.32,ty=by-2.49084483*49.92;
+ // A1 board eye anchor relative to the ready button; original head and tail direction.
+ const tx=bx+103,ty=by-28;
  if(!actorAttached&&goal&&!still){
   goal.x+=1.8*Math.sin(now/1090);
   goal.y+=3.8*Math.sin(now/730)+.9*Math.sin(now/370);
@@ -97,10 +98,10 @@ function updateActor(now){
   actor.style.opacity=".95";
   actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15}px,0) rotate(${goal.angle}deg) scale(${-(goal.sx||1)},${goal.sy||1})`;
  }else actor.hidden=true;
- // Rotate about the centre of the original arrival asset so the approved final anchor is unchanged.
+ // Rotate around the eye landmark so the filled-eye asset matches the A1 pose.
  end.hidden=!entryVisible;
  end.style.opacity=".95";
- end.style.transform=`matrix(-0.93687487,0.34966484,0.34966484,0.93687487,${tx+dx},${ty+dy}) translate(107.695px,100.685px) rotate(${tilt}deg) scale(${-sx},${sy}) translate(-107.695px,-100.685px)`;
+ end.style.transform=`translate3d(${tx+dx}px,${ty+dy}px,0) rotate(${36+tilt}deg) scale(${sx},${sy}) translate(-59.22px,-48.3px)`;
 }
 function updateChatLayout(){
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
