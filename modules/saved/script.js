@@ -34,7 +34,7 @@ function openDetail(item,trigger){
 function closeDetail(){
  if(detail.hidden)return;detail.hidden=true;
  for(const el of frame.querySelectorAll(":scope > header,:scope > .saved-tabs,:scope > .saved-tools,:scope > .saved-scroll,:scope > .saved-track,:scope > #undo-snackbar"))el.inert=false;
- detailTrigger?.focus({preventScroll:true});detailTrigger=null;
+ if(detailTrigger){const trigger=detailTrigger;trigger.setAttribute("data-detail-return-focus","");trigger.addEventListener("blur",()=>trigger.removeAttribute("data-detail-return-focus"),{once:true});trigger.focus({preventScroll:true});}detailTrigger=null;
 }
 $("detail-close").onclick=closeDetail;
 detail.addEventListener("click",e=>{if(e.target===detail)closeDetail()});
