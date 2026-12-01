@@ -1,18 +1,21 @@
 name: Export Current Source Snapshot
 on:
   push:
-    paths:
-      - '.github/workflows/export-source-snapshot.yml'
-  workflow_dispatch:
+    branches: [offline-export-fonts-20261202]
+    paths: ['.github/workflows/export-source-snapshot.yml']
 jobs:
   snapshot:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Zip all current source files
-        run: zip -qr LinkX-current-source.zip . -x '.git/*' 'LinkX-current-source.zip'
+      - name: Download official IBM Plex Sans KR fonts
+        run: |
+          mkdir fonts
+          for w in Thin ExtraLight Light Regular Medium SemiBold Bold; do
+            curl --fail --location --retry 2 "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsanskr/IBMPlexSansKR-${w}.ttf" -o "fonts/IBMPlexSansKR-${w}.ttf"
+          done
+          curl --fail --location "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsanskr/OFL.txt" -o fonts/OFL.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: LinkX-current-source
-          path: LinkX-current-source.zip
+          name: IBM-Plex-Sans-KR
+          path: fonts/
           retention-days: 1
