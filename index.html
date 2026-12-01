@@ -60,7 +60,7 @@ function launchSplash(){
   overlay.id='splashOverlay';overlay.title='스플래시';overlay.style.transform=phone.style.transform;
   splashOverlay=overlay;phone.style.pointerEvents='none';
   let ended=false,ready=false,fading=false;
-  const homeUrl='modules/main/index.html?stage=first&v=home-original-caption-20261201';
+  const homeUrl='modules/main/index.html?stage=first&v=home-embedded-ibm-20261201';
   function finish(){
     if(run!==splashRun||!ended||!ready||fading)return;
     fading=true;
@@ -106,7 +106,7 @@ function cancelRoute(){
   phone.style.pointerEvents='';phone.style.opacity='';phone.style.zIndex='';
 }
 function routeTransition(url,prepare,sidebar=false){
-  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-original-caption-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-slide-20261201');url=target.href;}
+  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-embedded-ibm-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-slide-20261201');url=target.href;}
   cancelRoute();
   const seq=routeSeq;routeBusy=true;
   if(!sidebar&&matchMedia('(prefers-reduced-motion: reduce)').matches){if(prepare)prepare();phone.src=url;routeBusy=false;return;}
@@ -149,55 +149,37 @@ function wireHomeSpeech(win){
     if(modulePath(win.location.href)!=='main'||win.__lxHomeSpeechAdjusted)return;
     const d=win.document,p=d.getElementById('phone'),old=d.getElementById('blinkySpeechLive');
     if(!p||!old)return;
+    const faces=Array.from(document.styleSheets).flatMap(sheet=>{try{return Array.from(sheet.cssRules)}catch{return []}}).filter(rule=>rule.type===5&&rule.style.getPropertyValue('font-family').includes('IBM Plex Sans KR'));
+    const face=faces.find(rule=>rule.style.getPropertyValue('font-weight')==='400');
+    if(!face)throw Error('Embedded IBM Plex Sans KR Regular not found');
+    const style=d.createElement('style');style.textContent=face.cssText;d.head.append(style);
     win.__lxHomeSpeechAdjusted=true;
-    old.style.setProperty('display','none','important');
-    const cv=d.createElement('canvas');
-    cv.id='lxOriginalSpeech';cv.style.cssText='position:absolute;z-index:9;pointer-events:none;visibility:hidden';
-    p.append(cv);
+    const speech=old.cloneNode(false);old.id='blinkySpeechLegacy';old.style.setProperty('display','none','important');
+    speech.id='blinkySpeechLive';speech.textContent='';
+    for(const [key,value] of Object.entries({'font-family':'"IBM Plex Sans KR"','font-weight':'400','font-synthesis':'none','color':'#E0D7FC','display':'block','font-size':'10px','line-height':'14px'}))speech.style.setProperty(key,value,'important');
+    p.append(speech);
     let timer=0,version=0;
     async function play(){
-      const token=++version;win.clearTimeout(timer);cv.style.visibility='hidden';
-      const first=p.dataset.stage!=='second';
-      const im=d.getElementById(first?'firstFixedCaption':'secondCaption');
-      if(!im)return;
-      try{await im.decode()}catch{return}
-      if(token!==version)return;
-      const w=im.naturalWidth,h=im.naturalHeight,x=first?Math.floor(w*.55):0,y=first?Math.floor(h*.16):0,cw=w-x,ch=first?Math.ceil(h*.24)-y:h;
-      if(!cw||!ch)return;
-      const src=d.createElement('canvas');src.width=cw;src.height=ch;
-      const sc=src.getContext('2d');sc.drawImage(im,x,y,cw,ch,0,0,cw,ch);
-      const pixels=sc.getImageData(0,0,cw,ch).data;
-      const runs=(n,has)=>{const out=[];let a=-1;for(let i=0;i<=n;i++){if(i<n&&has(i)){if(a<0)a=i}else if(a>=0){out.push([a,i]);a=-1}}return out};
-      const rows=runs(ch,j=>{for(let i=0;i<cw;i++)if(pixels[(j*cw+i)*4+3]>24)return true;return false});
-      const glyphs=[];
-      for(const [y0,y1] of rows){
-        const cols=runs(cw,i=>{for(let j=y0;j<y1;j++)if(pixels[(j*cw+i)*4+3]>24)return true;return false});
-        if(!cols.length)continue;
-        const groups=[];
-        for(const [x0,x1] of cols){const prev=groups.at(-1);if(prev&&x0-prev.x1<=Math.max(1,Math.round((y1-y0)*.1)))prev.x1=x1;else groups.push({x0,x1,y0,y1})}
-        glyphs.push(...groups);
-      }
-      sc.globalCompositeOperation='source-in';sc.fillStyle='#E0D7FC';sc.fillRect(0,0,cw,ch);
-      cv.width=cw;cv.height=ch;
-      const b=first?{left:0,top:89.641,width:390,height:445.948}:{left:225.880,top:174.319,width:53.658,height:9.815};
-      Object.assign(cv.style,{left:(b.left+x/w*b.width)+'px',top:(b.top+y/h*b.height)+'px',width:(cw/w*b.width)+'px',height:(ch/h*b.height)+'px'});
-      const ctx=cv.getContext('2d');let i=0;
+      const token=++version;win.clearTimeout(timer);speech.textContent='';
+      const phrase=p.dataset.stage==='second'?'넌 할 수 있어!':'미션 확인한 후에\n바로 연습해보자!';
+      const letters=Array.from(phrase);let i=0;
+      const reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       function type(){
         if(token!==version)return;
-        cv.style.visibility='visible';
-        if(win.matchMedia('(prefers-reduced-motion: reduce)').matches||i>=glyphs.length){ctx.drawImage(src,0,0);return}
-        const g=glyphs[i++],l=Math.max(0,g.x0-1),t=Math.max(0,g.y0-1),r=Math.min(cw,g.x1+1),b=Math.min(ch,g.y1+1);
-        ctx.drawImage(src,l,t,r-l,b-t,l,t,r-l,b-t);
-        timer=win.setTimeout(type,65);
+        if(reduced){speech.textContent=phrase;return}
+        if(i>=letters.length)return;
+        speech.textContent+=letters[i++];
+        if(i<letters.length)timer=win.setTimeout(type,letters[i-1]==='\n'?110:75);
       }
-      function waitForEntrance(){
+      async function waitForEntrance(){
         if(token!==version)return;
         if(splashOverlay||routeBusy){timer=win.setTimeout(waitForEntrance,80);return}
         const active=d.getAnimations?d.getAnimations().filter(a=>{const t=a.effect?.getComputedTiming();return t&&Number.isFinite(t.endTime)&&(a.playState==='running'||a.playState==='paused')}):[];
         if(active.length){timer=win.setTimeout(waitForEntrance,60);return}
-        type();
+        try{const loaded=await d.fonts.load('400 10px "IBM Plex Sans KR"',phrase);if(!loaded.length)throw Error('IBM font not loaded')}catch(e){console.warn(e);return}
+        if(token===version)type();
       }
-      timer=win.setTimeout(waitForEntrance,win.matchMedia('(prefers-reduced-motion: reduce)').matches?0:3650);
+      timer=win.setTimeout(waitForEntrance,reduced?0:3650);
     }
     win.__lxRestartHomeSpeech=play;
     new win.MutationObserver(play).observe(p,{attributes:true,attributeFilter:['data-stage']});
@@ -250,7 +232,7 @@ function choose(item){
   selected=item;title.textContent=g+' / '+n;highlight(g,k);note.textContent='';
   const special=[R,M,F].includes(p)&&!guidedText&&!guidedCertify;
   const url=p?([R,M,F].includes(p)?p:p+k):'';
-  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-14f6320':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-align-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-original-caption-20261201':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-revised-20261124-02':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-slide-20261201':'v=ready-center11'):url;
+  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-14f6320':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-align-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-embedded-ibm-20261201':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-revised-20261124-02':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-slide-20261201':'v=ready-center11'):url;
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
