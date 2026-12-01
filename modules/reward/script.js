@@ -154,31 +154,47 @@ $("map").addEventListener("keydown",e=>{
 });
 $("canvas").addEventListener("transitionend",()=>$("canvas").classList.remove("animating"));
 
-/* ---------- detail / locked notice / mission recap (existing data contract) ---------- */
+/* ---------- detail · locked notice · recap (Figma M04–M12) ---------- */
+// Copy on the M08–M11 detail pages, taken verbatim from Figma.
+const PAGE_COPY={
+  1:{sub:"첫걸음을 남겼어요",meaning:"낯선 대화를 시작해 보려는 첫걸음을 기억해요."},
+  2:{sub:"새로운 상황을 발견했어요",meaning:"주변을 살피고 대화의 가능성을 발견한 순간을 기억해요."},
+  3:{sub:"한 번의 대화를 마주했어요",meaning:"누군가를 마주하고 대화를 시도한 순간을 기억해요."},
+  4:{sub:"작은 관심을 표현했어요",meaning:"상대에게 건넨 작은 관심과 다정함을 기억해요."}
+};
+const pad=id=>String(id).padStart(2,"0");
+function lockMap(on){$("gallery-shell").inert=on;}
 function openReward(id,from){
   if(!REWARDS[id])return;
   state.active=id;state.returnFocus=from||document.activeElement;
   const owned=unlocked.has(id),record=recordFor(store,id),reward=REWARDS[id];
-  document.querySelector(".detail-card").dataset.state=owned?"earned":"locked";
-  $("detail-art").src=art(id);
-  $("detail-number").textContent=(owned?"REWARD / ":"미획득 / ")+String(id).padStart(2,"0");
-  $("detail-title").textContent=owned?reward.name:reward.name;
-  $("detail-meaning").textContent=owned?reward.meaning||reward.name:"아직 받지 않은 리워드예요.";
-  const mission=record?.missionTitle||reward.mission;
-  $("detail-mission").hidden=!owned||!mission;$("mission-name").textContent=mission||"";
-  $("detail-summary").hidden=owned&&id!==5&&!record?.reflection;
-  $("summary-label").textContent=owned?"미션 돌아보기":"미획득 리워드";
-  $("summary-text").textContent=!owned?"아직 받지 않은 리워드예요. 미션을 통해 획득하면 나의 별자리에 밝게 연결돼요.":record?.reflection||"아직 저장된 회고가 없어요. 리워드는 보관되어 있어요.";
-  $("show-history").hidden=!owned||!record?.reflection;$("close-detail").textContent=owned?"닫기":"확인";
-  $("gallery-shell").inert=true;$("modal-overlay").hidden=false;$("close-detail").focus();
+  if(!owned){                                   // M05–M07
+    $("lm-art").src=art(id);$("lm-pill").textContent="미획득 / "+pad(id);$("lm-title").textContent=reward.name;
+    $("earned-modal").hidden=true;$("locked-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);$("close-locked").focus();return;
+  }
+  if(record?.reflection){                       // M04 (05 첫마디 명사수)
+    $("em-art").src=art(id);$("em-over").textContent="MISSION "+pad(id);$("em-title").textContent=reward.name;
+    $("em-desc").textContent=reward.meaning||"";
+    const mission=record.missionTitle||reward.mission||"";$("em-mission-box").hidden=!mission;$("em-mission").textContent=mission;
+    $("em-summary").textContent=record.reflection;
+    $("locked-modal").hidden=true;$("earned-modal").hidden=false;$("modal-overlay").hidden=false;lockMap(true);$("close-detail").focus();return;
+  }
+  // M08–M11 detail page
+  const copy=PAGE_COPY[id]||{sub:"",meaning:reward.meaning||""};
+  $("dp-art").src=art(id);$("dp-over").textContent="REWARD / "+pad(id);$("dp-title").textContent=reward.name;
+  $("dp-sub").textContent=copy.sub;$("dp-sub").hidden=!copy.sub;$("dp-meaning").textContent=copy.meaning;
+  $("detail-page").hidden=false;lockMap(true);$("close-page").focus();
 }
-function closeReward(){$("modal-overlay").hidden=true;$("gallery-shell").inert=false;state.active=null;(state.returnFocus?.isConnected?state.returnFocus:$("map")).focus();}
-$("close-detail").addEventListener("click",closeReward);
+function restoreFocus(){(state.returnFocus?.isConnected?state.returnFocus:$("map")).focus();}
+function closeReward(){$("modal-overlay").hidden=true;lockMap(false);state.active=null;restoreFocus();}
+function closePage(){$("detail-page").hidden=true;lockMap(false);state.active=null;restoreFocus();}
+$("close-detail").addEventListener("click",closeReward);$("close-locked").addEventListener("click",closeReward);
 $("modal-overlay").addEventListener("click",e=>{if(e.target.dataset.dismiss==="true")closeReward();});
+$("close-page").addEventListener("click",closePage);$("page-to-map").addEventListener("click",closePage);
 function openHistory(){
-  const record=recordFor(store,state.active);if(!record?.reflection)return;
-  $("history-number").textContent="REWARD / "+String(state.active).padStart(2,"0");$("record-source").hidden=record.source!=="demo";
-  $("record-title").textContent=record.title||REWARDS[state.active].name;$("record-mission").textContent=record.missionTitle||REWARDS[state.active].mission||"";
+  const id=state.active,record=recordFor(store,id);if(!record?.reflection)return;
+  $("history-number").textContent="MISSION 04 · REWARD "+pad(id)+(record.source==="demo"?" · 예시 회고":"");
+  $("record-title").textContent=record.title||REWARDS[id].name;$("record-mission").textContent=record.missionTitle||REWARDS[id].mission||"";
   $("record-reflection").textContent=record.reflection;
   for(const key of ["achievement","next"]){$("record-"+key+"-box").hidden=!record[key];$("record-"+key).textContent=record[key]||"";}
   $("modal-overlay").inert=true;$("history-view").hidden=false;$("close-history").focus();
@@ -188,13 +204,13 @@ $("show-history").addEventListener("click",openHistory);$("close-history").addEv
 $("current-mission").addEventListener("click",()=>navigate("home"));
 $("back").addEventListener("click",()=>{if(new URLSearchParams(location.search).get("from")==="mission"){registerRoute("reward-receipt","modules/mission/index.html");navigate("reward-receipt",{view:"reward-3"});}else navigate("home");});
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){if(!$("history-view").hidden)closeHistory();else if(!$("modal-overlay").hidden)closeReward();}
+  if(e.key==="Escape"){if(!$("history-view").hidden)closeHistory();else if(!$("modal-overlay").hidden)closeReward();else if(!$("detail-page").hidden)closePage();}
   if(e.key!=="Tab")return;
-  const panel=!$("history-view").hidden?$("history-view"):!$("modal-overlay").hidden?$("modal-overlay"):null;if(!panel)return;
-  const buttons=[...panel.querySelectorAll("button")].filter(b=>!b.hidden&&!b.disabled),first=buttons[0],last=buttons.at(-1);
+  const panel=!$("history-view").hidden?$("history-view"):!$("modal-overlay").hidden?$("modal-overlay"):!$("detail-page").hidden?$("detail-page"):null;if(!panel)return;
+  const buttons=[...panel.querySelectorAll("button")].filter(b=>b.offsetParent!==null&&!b.disabled),first=buttons[0],last=buttons.at(-1);
   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
 });
-function refresh(){store=getStore();unlocked=new Set(unlockedIds(store));if(!$("history-view").hidden)closeHistory();if(!$("modal-overlay").hidden)closeReward();render();apply();}
+function refresh(){store=getStore();unlocked=new Set(unlockedIds(store));if(!$("history-view").hidden)closeHistory();if(!$("modal-overlay").hidden)closeReward();if(!$("detail-page").hidden)closePage();render();apply();}
 addEventListener("storage",e=>{if(e.key==="linkx:v1")refresh();});
 
 /* ---------- start ---------- */
