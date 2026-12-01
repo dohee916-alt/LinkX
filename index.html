@@ -317,7 +317,7 @@ function choose(item){
   const url=p?([R,M,F].includes(p)?p:p+k):'';
   let liveUrl=guidedCertify?F+'?entry=certify&v=text-certify-chat-sync-20261201g&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=text-chat-sync-20261201g&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-original-center-20261201k':p==='modules/main/index.html'?p+'?stage='+(g==='긴급대화'?'second':'first')+'&v=home-constellation-link-20261201j':p===F?url+'?v=text-chat-sync-20261201g':p===R?url+'?v=roleplay-bookmark-init-20261201':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-no-hairline-medium-20261201':'v=confirm-original-colors-20261201'):url;
   if(p===S){const savedUrl=new URL(liveUrl,location.href);const homeReturn=new URL('modules/main/index.html',location.href);homeReturn.searchParams.set('stage','first');homeReturn.searchParams.set('v','home-constellation-link-20261201j');savedUrl.searchParams.set('returnTo',homeReturn.href);liveUrl=savedUrl.href;}
-  if(p===E||p===S||p===F){const fresh=new URL(liveUrl,location.href);fresh.searchParams.set("build","qa-20261202");liveUrl=fresh.href;}
+  if(p===E||p===S||p===F){const fresh=new URL(liveUrl,location.href);fresh.searchParams.set("build","reply-history-20261202b");liveUrl=fresh.href;}
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
