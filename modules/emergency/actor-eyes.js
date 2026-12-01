@@ -111,10 +111,10 @@ async function init(){
  ctx.putImageData(half,0,0);actor.append(display);original.style.display='none';
  let timer=0,raf=0;
  function reset(){clearTimeout(timer);cancelAnimationFrame(raf);ctx.putImageData(half,0,0)}
- function schedule(delay=2300+Math.random()*1900){
+ function schedule(delay=1400+Math.random()*1300){
   clearTimeout(timer);if(document.hidden||reduced.matches)return;
   timer=setTimeout(()=>{
-   if(actor.hidden){schedule();return}
+   if(actor.hidden){schedule(300);return}
    const start=performance.now();let last=-1;
    function tick(now){
     if(document.hidden||reduced.matches||actor.hidden){reset();schedule();return}
@@ -129,6 +129,6 @@ async function init(){
  document.addEventListener('visibilitychange',()=>{reset();schedule()});
  reduced.addEventListener('change',()=>{reset();schedule()});
  window.addEventListener('pagehide',reset);
- schedule(2100);
+ schedule(650);
 }
 init().catch(e=>console.warn('Emergency eye animation preparation failed',e));
