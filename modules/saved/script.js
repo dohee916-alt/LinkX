@@ -21,15 +21,15 @@ b.onclick=()=>openDetail(item,b);return el}
 let detailTrigger=null;
 const detail=$("conversation-detail"),detailScroll=$("detail-scroll");
 function openDetail(item,trigger){
- detailTrigger=trigger;
+ detailTrigger=trigger;detail.dataset.type=item.type;
  const isEmergency=item.type==="emergency";
- $("detail-title").textContent=isEmergency?item.date+"에 진행한 대화":(item.demo?item.preview:item.missionTitle||item.missionName||item.preview||"저장한 대화");
+ $("detail-title").textContent=isEmergency?item.date+" 긴급대화":(item.demo?item.preview:item.missionTitle||item.missionName||item.preview||"저장한 대화");
  const messages=(item.messages||[]).filter(m=>m.text);
  const body=isEmergency?(item.summary||(item.demo?item.preview:messages.filter(m=>m.role==="user").map(m=>m.text).join(" / ")||item.title)+(item.demo?"":messages.filter(m=>m.role==="ai").length?"\n\n"+messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n"):"")):(item.demo?item.title:item.text||messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n")||item.title);
  $("detail-copy").textContent=body;
  detail.hidden=false;detailScroll.scrollTop=0;syncScrollEdges(detailScroll);requestAnimationFrame(()=>syncScrollEdges(detailScroll));
  for(const el of frame.querySelectorAll(":scope > header,:scope > .saved-tabs,:scope > .saved-tools,:scope > .saved-scroll,:scope > .saved-track,:scope > #undo-snackbar"))el.inert=true;
- $("detail-close").focus({preventScroll:true});
+ detail.focus({preventScroll:true});
 }
 function closeDetail(){
  if(detail.hidden)return;detail.hidden=true;
