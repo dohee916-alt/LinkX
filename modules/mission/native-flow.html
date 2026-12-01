@@ -417,10 +417,13 @@ body,#stage,.screen,.btn,button{font-family:var(--figma-font)}
 #rewardHint{top:468px!important;font:500 12px/17px "IBM Plex Sans KR",sans-serif!important}
 #rewardDesc{top:536px!important;height:104px!important;min-height:104px!important;text-align:center!important;border-radius:25px!important}
 #rewardDesc p{font:400 14px/21.7px "IBM Plex Sans KR",sans-serif!important;white-space:pre-line!important}
-#rewardActions{top:656px!important;grid-template-columns:141px 185px!important;gap:8px!important}
+/* html / 리워드 8·9: two vertically stacked Figma buttons, scaled to 390×844. */
+#rewardActions{left:44px!important;top:664px!important;width:302px!important;grid-template-columns:1fr!important;gap:0!important}
+#rewardActions #decorateReward{display:none!important}
+#rewardActions #seeReward{width:100%}
 #rewardActions .btn{height:52px!important;border-radius:26px!important;font:600 12px/18px "IBM Plex Sans KR",sans-serif!important}
 #rewardFrame #decorateReward{opacity:.65}
-#nextMission{top:752px!important;height:56px!important;border-radius:27px!important;font:600 15px/21px "IBM Plex Sans KR",sans-serif!important}
+#nextMission{left:44px!important;top:726px!important;width:302px!important;height:52px!important;border-radius:27px!important;font:600 15px/21px "IBM Plex Sans KR",sans-serif!important}
 #rewardFrame #nextMission.visible{opacity:.6}
 #rewardFrame #nextMission.visible:hover{opacity:1}
 
@@ -1456,7 +1459,7 @@ window.LinkXMissionReward={
     rewardHeroFrame(4,0);
     $('rewardHint').textContent='보상을 받았어요';$('rewardHint').style.opacity='1';
     ['rewardName','rewardDesc','rewardActions','nextMission'].forEach(key=>$(key).classList.add('visible'));
-    state.phase='earned';state.completed[2]=true;lock=false;stateUI();
+    state.phase='earned';state.completed[2]=true;lock=false;setRewardButtonsState(true);stateUI();
     if(id==='reward-decorate')openDecorate();
   },
   resume(){if(state.mode==='reward'&&state.phase==='bloom'&&!lock){showReward(3);bloomReward()}},
