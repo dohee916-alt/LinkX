@@ -26,11 +26,16 @@ function syncChatMask(){
  chat.dataset.nearBottom=String(!!last&&last.getBoundingClientRect().bottom>bounds.bottom+1);
 }
 let actorAttached=false,actorTransit=null,actorPosition=null;
+const ACTOR_EXIT_MS=920,ACTOR_ENTER_AT=850,ACTOR_SETTLE_MS=2450;
+const actorClamp=t=>Math.max(0,Math.min(1,t));
+const actorEase=t=>{t=actorClamp(t);return t*t*(3-2*t)};
+const actorMix=(a,b,t)=>a+(b-a)*t;
+const actorBezier=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
 function positionCharacter(){actor.hidden=state.phase==="departure";}
 function startActorArrival(){
  if(actorAttached)return;
  actorAttached=true;
- actorTransit={start:performance.now(),from:actorPosition};
+ actorTransit={start:performance.now(),from:actorPosition?{...actorPosition}:null};
 }
 function updateActor(now){
  const rootRect=root.getBoundingClientRect(),scale=rootRect.width/390||1;
@@ -39,37 +44,63 @@ function updateActor(now){
  const bubble=row?.getBoundingClientRect();
  const first=bubble?{x:97.07,y:(bubble.top-rootRect.top)/scale-3.72,angle:-52.2039}:null;
  if(state.timedOut&&!actorAttached)startActorArrival();
- const end=$("ending-character");
- const smooth=t=>t*t*t*(t*(t*6-15)+10);
- let goal=first,entry=0;
+ const end=$("ending-character"),still=reduceMotion.matches;
+ let goal=first?{...first}:null;
+ let entryVisible=false,dx=0,dy=0,tilt=0,sx=1,sy=1;
+ const tx=bx+1.06088731*138.32,ty=by-2.49084483*49.92;
+ if(!actorAttached&&goal&&!still){
+  goal.x+=1.8*Math.sin(now/1090);
+  goal.y+=3.8*Math.sin(now/730)+.9*Math.sin(now/370);
+  goal.angle+=2.5*Math.sin(now/970+.6);
+ }
  if(actorAttached){
-  const elapsed=actorTransit?Math.max(0,now-actorTransit.start):1700;
-  const t=reduceMotion.matches?1700:Math.min(1700,elapsed);
+  const elapsed=actorTransit?Math.max(0,now-actorTransit.start):ACTOR_SETTLE_MS;
+  const t=still?ACTOR_SETTLE_MS:elapsed;
   const from=actorTransit?.from||first||{x:97.07,y:by-180,angle:-52.2039};
-  if(t<650){
-   const e=smooth(t/650);
-   goal={x:from.x+(-150-from.x)*e,y:from.y-28*Math.sin(Math.PI*e),angle:from.angle};
-  }else{
-   goal=null;
-   entry=smooth(Math.min(1,Math.max(0,(t-730)/970)));
+  if(t<ACTOR_EXIT_MS){
+   const p=actorEase(t/ACTOR_EXIT_MS);
+   // A small countermovement, then an upward swooping exit. The lean follows the acceleration.
+   goal={x:actorBezier(from.x,from.x+36,from.x-88,-158,p),y:actorBezier(from.y,from.y+14,from.y-78,from.y-39,p),angle:from.angle+13*Math.sin(2*Math.PI*p)-20*p,sx:1+.018*Math.sin(Math.PI*p),sy:1-.022*Math.sin(Math.PI*p)};
+  }else goal=null;
+  if(t>=ACTOR_ENTER_AT){
+   entryVisible=true;
+   const duration=ACTOR_SETTLE_MS-ACTOR_ENTER_AT;
+   const p=actorClamp((t-ACTOR_ENTER_AT)/duration);
+   const edge=Math.max(310,390+240-tx);
+   if(p<.78){
+    const q=actorEase(p/.78);
+    // Float in on an arcing path, lean into the movement, then softly overshoot the resting point.
+    dx=actorBezier(edge,edge*.76,58,-7,q);
+    dy=actorBezier(32,-58,-38,5,q);
+    tilt=actorBezier(17,27,-12,-5,q);
+    sx=1+.025*Math.sin(Math.PI*q);
+    sy=1-.018*Math.sin(Math.PI*q);
+   }else{
+    const q=actorEase((p-.78)/.22);
+    dx=actorMix(-7,0,q);
+    dy=actorMix(5,0,q)-5*Math.sin(Math.PI*q);
+    tilt=actorMix(-5,0,q)+3*Math.sin(Math.PI*q);
+    sx=1-.018*Math.sin(Math.PI*q);
+    sy=1+.025*Math.sin(Math.PI*q);
+   }
+   if(p>=1&&!still){
+    const rest=Math.max(0,t-ACTOR_SETTLE_MS),ramp=1-Math.exp(-rest/550);
+    dx+=1.7*ramp*Math.sin(rest/1180);
+    dy+=3.5*ramp*Math.sin(rest/780);
+    tilt+=2.2*ramp*Math.sin(rest/1060+.45);
+   }
   }
-  if(t>=1700)actorTransit=null;
  }
  if(goal){
-  actorPosition=goal;
+  actorPosition={...goal};
   actor.hidden=false;
   actor.style.opacity=".95";
-  const float=reduceMotion.matches||actorAttached?0:1.8*Math.sin(now/760);
-  actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15+float}px,0) rotate(${goal.angle}deg) scaleX(-1)`;
+  actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15}px,0) rotate(${goal.angle}deg) scale(${-(goal.sx||1)},${goal.sy||1})`;
  }else actor.hidden=true;
- // Enter from beyond the right edge, already in the final pose. Never swap
- // artwork while visible; the actor plane clips both entrances and exits.
- end.hidden=!actorAttached||entry===0;
+ // Rotate about the centre of the original arrival asset so the approved final anchor is unchanged.
+ end.hidden=!entryVisible;
  end.style.opacity=".95";
- const tx=bx+1.06088731*138.32,ty=by-2.49084483*49.92;
- const dx=(1-entry)*Math.max(280,390+230-tx);
- const dy=(1-entry)*32-18*Math.sin(Math.PI*entry);
- end.style.transform=`matrix(-0.93687487,0.34966484,0.34966484,0.93687487,${tx+dx},${ty+dy})`;
+ end.style.transform=`matrix(-0.93687487,0.34966484,0.34966484,0.93687487,${tx+dx},${ty+dy}) translate(107.695px,100.685px) rotate(${tilt}deg) scale(${sx},${sy}) translate(-107.695px,-100.685px)`;
 }
 function updateChatLayout(){
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
