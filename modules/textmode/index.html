@@ -414,6 +414,14 @@ var scrEl=document.getElementById('scr'),scrT=null;
 var scrCur=null;
 var LXNav=null; /* 저장소 안에서만 shared/navigation.js 로드. 단독 파일이면 실패해서 기존 Figma 이미지 화면 사용 */
 function navTo(k){
+  if(k==='rp'||k==='rpResume'){
+    clearTimeout(timer);clearTimeout(seqT);
+    var target=new URL('../roleplay/index.html',location.href);
+    target.searchParams.set('v','roleplay-text-reconnect-20261201');
+    if(k==='rpResume')target.searchParams.set('resume','1');
+    try{if(window.parent!==window&&typeof window.parent.linkxTransitionNavigate==='function'&&window.parent.linkxTransitionNavigate(target.href,window,false))return}catch(e){}
+    location.assign(target.href);return;
+  }
   var N=window.__LXNAV;if(N){try{
     if(k==='main'){N.navigate('home');return}
     if(k==='saved'){N.openSaved('saved',{entry:'returned'});return}
