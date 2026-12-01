@@ -1,4 +1,4 @@
-import {keys,labels} from "./keyboard-layout.js";
+import {keys,labels} from "./keyboard-layout.js?v=ios-r3-89e2148";
 import {messageBubble} from "./components.js";
 import {playDiamond} from "./diamond-glow.js?v=motion-continuity1";
 import {navigate,params,openSaved,syncScrollEdges} from "../../shared/navigation.js?v=edges1";

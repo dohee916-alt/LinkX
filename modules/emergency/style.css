@@ -239,7 +239,7 @@
 }
 .lx-emergency #keyboard-keys button.lx-key-down:not(.lx-key-relabel)::after{
  content:"";position:absolute;inset:0;pointer-events:none;
- background-image:url("../../assets/emergency/keyboard.svg");
+ background-image:url("../../assets/emergency/keyboard.svg?v=ios-r3-89e2148");
  background-repeat:no-repeat;
  background-size:390px 263.12px;
  background-position:var(--key-crop-x) var(--key-crop-y);
