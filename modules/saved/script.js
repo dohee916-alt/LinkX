@@ -5,8 +5,8 @@ let sortCloseTimer=null;let tab=q.get("tab")==="saved"?"saved":"emergency",sort=
 const demo=q.get("preview")!=="empty";
 const key="linkx:saved-demo-removed";
 let removed=[];try{removed=JSON.parse(sessionStorage.getItem(key)||"[]")}catch{}
-const raw=await fetch("./examples.json?v=detail-20261201").then(r=>r.json()).catch(()=>({emergency:[],saved:[]}));
-for(const k of ["emergency","saved"])examples[k]=raw[k].map((r,i)=>{const [title,preview,date]=r.fields.map(f=>f.text);return {id:k+"-example-"+i,title,preview,date,updatedAt:r.updatedAt,type:k,demo:true,summary:r.summary}});
+const raw=await fetch("./examples.json?v=detail-distinct-20261201").then(r=>r.json()).catch(()=>({emergency:[],saved:[]}));
+for(const k of ["emergency","saved"])examples[k]=raw[k].map((r,i)=>{const [title,preview,date]=r.fields.map(f=>f.text);return {id:k+"-example-"+i,title,preview,date,updatedAt:r.updatedAt,type:k,demo:true,summary:r.summary,detailBody:k==="emergency"?({"첫 시도 · 칭찬 한마디":"처음 보는 사람에게 칭찬을 건네려니 상대방의 반응이 좋지 않을까 걱정했어. 이전에 연습했던 상황을 함께 떠올리며, 상대가 바로 반응하지 않더라도 칭찬 한마디를 전하고 편하게 마무리해도 괜찮다는 이야기를 나눴어.","다음 시도 · 대화 조금 더 이어가기":"상대가 짧게 대답하면 대화를 어떻게 이어갈지 막막하다고 했어. 상대의 답변에서 궁금한 부분을 찾아 가볍게 후속 질문을 던지고, 내 경험도 조금씩 덧붙여 보기로 했어. 짧은 답변을 곧바로 거절로 받아들이지 않아도 된다는 이야기도 나눴어.","이어서 말하기 · 긴 대화 만들기":"대화가 길어질수록 다음에 무슨 말을 해야 할지 걱정했어. 상대의 이야기에 공감하고 관련된 질문을 하면서 내 이야기도 함께 나누는 방법을 떠올렸어. 대화를 혼자 이끌어야 한다는 부담을 내려놓고 서로의 속도에 맞춰 이야기하기로 했어."}[title]||r.summary||preview):title}});
 function items(){const actual=getStore().savedConversations.filter(x=>tab==="emergency"?x.type==="emergency":x.type!=="emergency");const a=(demo?[]:actual).map(x=>({...x,preview:x.preview||x.messages?.find(m=>m.role==="ai")?.text||"",date:new Date(x.updatedAt).toLocaleDateString("ko-KR",{month:"long",day:"numeric"})}));return [...a,...(demo?examples[tab].filter(x=>!removed.includes(x.id)):[])].sort((a,b)=>sort==="new"?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt)}
 function remove(item,el){if(el.classList.contains("is-removing"))return;el.classList.add("is-removing");setTimeout(()=>commitRemoval(item),180)}
 let undoItem=null,undoTimer=null;
@@ -25,7 +25,7 @@ function openDetail(item,trigger){
  const isEmergency=item.type==="emergency";
  $("detail-title").textContent=isEmergency?item.date+" 긴급대화":(item.demo?item.preview:item.missionTitle||item.missionName||item.preview||"저장한 대화");
  const messages=(item.messages||[]).filter(m=>m.text);
- const body=isEmergency?(item.summary||(item.demo?item.preview:messages.filter(m=>m.role==="user").map(m=>m.text).join(" / ")||item.title)+(item.demo?"":messages.filter(m=>m.role==="ai").length?"\n\n"+messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n"):"")):(item.demo?item.title:item.text||messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n")||item.title);
+ const body=item.demo?(item.detailBody||item.summary||item.title):isEmergency?(item.summary||(item.demo?item.preview:messages.filter(m=>m.role==="user").map(m=>m.text).join(" / ")||item.title)+(item.demo?"":messages.filter(m=>m.role==="ai").length?"\n\n"+messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n"):"")):(item.demo?item.title:item.text||messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n")||item.title);
  $("detail-copy").textContent=body;
  detail.hidden=false;detailScroll.scrollTop=0;syncScrollEdges(detailScroll);requestAnimationFrame(()=>syncScrollEdges(detailScroll));
  for(const el of frame.querySelectorAll(":scope > header,:scope > .saved-tabs,:scope > .saved-tools,:scope > .saved-scroll,:scope > .saved-track,:scope > #undo-snackbar"))el.inert=true;
