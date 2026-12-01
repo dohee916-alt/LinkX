@@ -214,7 +214,7 @@ async function initDepartureEyes(){
   const i=(y*fw+x)*4,gx=fx+x,gy=fy+y;
   // Only the blue iris; leave the white outline and exterior alpha untouched.
   const R=farOpen.data[i],G=farOpen.data[i+1],B=farOpen.data[i+2];
-  const k=clamp((B-R-24)/45)*clamp((155-G)/45);
+  const k=clamp((B-R-30)/22)*clamp((190-G)/30);
   if(k<=0||farOpen.data[i+3]<8)continue;
   const bg=ctx.getImageData(604,gy,1,1).data;
   for(let j=0;j<3;j++)farLid.data[i+j]=farOpen.data[i+j]*(1-k)+bg[j]*k;
@@ -222,10 +222,10 @@ async function initDepartureEyes(){
  function paintFar(amount){
   const out=copy(farOpen);
   // Same downward eyelid travel as the near eye, projected onto the narrow far eye.
-  const threshold=554+amount*69;
+  const threshold=540+amount*95;
   for(let y=0;y<fh;y++)for(let x=0;x<fw;x++){
    const i=(y*fw+x)*4,gx=fx+x,gy=fy+y;
-   const a=amount>=1?1:clamp((threshold-(gy-.43*(gx-640)))/5);
+   const a=amount<=0?0:amount>=1?1:clamp((threshold-(gy-.43*(gx-640)))/5);
    for(let j=0;j<3;j++)out.data[i+j]=farOpen.data[i+j]*(1-a)+farLid.data[i+j]*a;
   }
   ctx.putImageData(out,fx,fy);
