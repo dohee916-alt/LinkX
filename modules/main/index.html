@@ -362,7 +362,7 @@ async function removeBlueEyeBacking(el){
  await el.decode();const w=el.naturalWidth,h=el.naturalHeight,c=canvas(w,h),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(el,0,0);cleanEyeBacking(ctx,w,h);el.src=c.toDataURL('image/png');await el.decode();
 }
 async function prepare(el){await el.decode();await closed.decode();const w=el.naturalWidth,h=el.naturalHeight;const c=canvas(w,h),ctx=c.getContext('2d');ctx.drawImage(el,0,0);const original=ctx.getImageData(0,0,w,h);const patch=canvas(w,h),p=patch.getContext('2d');const k=w/1140; p.setTransform(k*1.28,0,0,k*1.28,k*83,k*153);p.drawImage(closed,0,0);const pd=p.getImageData(0,0,w,h),out=ctx.getImageData(0,0,w,h); // replace only the two eye regions; preserve original alpha, mouth, body and fade
-for(const [cx,cy,rx,ry] of [[386,459,78,65],[550,420,40,51]]){const x0=Math.max(0,Math.floor((cx-rx)*k)),x1=Math.min(w,Math.ceil((cx+rx)*k)),y0=Math.max(0,Math.floor((cy-ry)*k)),y1=Math.min(h,Math.ceil((cy+ry)*k));let dr=0,dg=0,db=0,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const r=Math.hypot((x/k-cx)/rx,(y/k-cy)/ry),i=(y*w+x)*4;if(r>.78&&r<.99&&original.data[i+3]>230&&pd.data[i+3]>230&&original.data[i+2]>original.data[i]&&pd.data[i+2]>pd.data[i]&&original.data[i]>110&&pd.data[i]>110){dr+=original.data[i]-pd.data[i];dg+=original.data[i+1]-pd.data[i+1];db+=original.data[i+2]-pd.data[i+2];n++}}for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const r=Math.hypot((x/k-cx)/rx,(y/k-cy)/ry),i=(y*w+x)*4;let a=Math.max(0,Math.min(1,(1-r)/.15))*Math.min(1,pd.data[i+3]/230);if(!a)continue;for(let j=0;j<3;j++){const shift=(n?[dr,dg,db][j]/n:0);const v=pd.data[i+j];out.data[i+j]=original.data[i+j]*(1-a)+Math.max(0,Math.min(255,v+shift*(v>235?.15:1)))*a;}}}ctx.putImageData(out,0,0);if(typeof cleanEyeBacking==='function')cleanEyeBacking(ctx,w,h);
+for(const [cx,cy,rx,ry] of [[386,459,78,65],[550,420,40,51]]){const x0=Math.max(0,Math.floor((cx-rx)*k)),x1=Math.min(w,Math.ceil((cx+rx)*k)),y0=Math.max(0,Math.floor((cy-ry)*k)),y1=Math.min(h,Math.ceil((cy+ry)*k));let dr=0,dg=0,db=0,n=0;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const r=Math.hypot((x/k-cx)/rx,(y/k-cy)/ry),i=(y*w+x)*4;if(r>.78&&r<.99&&original.data[i+3]>230&&pd.data[i+3]>230&&original.data[i+2]>original.data[i]&&pd.data[i+2]>pd.data[i]&&original.data[i]>110&&pd.data[i]>110){dr+=original.data[i]-pd.data[i];dg+=original.data[i+1]-pd.data[i+1];db+=original.data[i+2]-pd.data[i+2];n++}}for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const r=Math.hypot((x/k-cx)/rx,(y/k-cy)/ry),i=(y*w+x)*4;let a=Math.max(0,Math.min(1,(1-r)/.15))*Math.min(1,pd.data[i+3]/230);if(!a)continue;for(let j=0;j<3;j++){const shift=(n?[dr,dg,db][j]/n:0);const v=pd.data[i+j];out.data[i+j]=original.data[i+j]*(1-a)+Math.max(0,Math.min(255,v+shift*(v>235?.15:1)))*a;}out.data[i+3]=Math.round(original.data[i+3]*(1-a)+pd.data[i+3]*a);}}ctx.putImageData(out,0,0);
 const finalClosed=ctx.getImageData(0,0,w,h),frames=[];
 const clamp=v=>Math.max(0,Math.min(1,v));
 for(const t of [.38,.76,1,.76,.38,0]){
@@ -383,9 +383,10 @@ for(const t of [.38,.76,1,.76,.38,0]){
     const warped=inside?original.data[j+q]:finalClosed.data[i+q];
     im.data[i+q]=original.data[i+q]*(1-a)+a*(warped*(1-blend)+finalClosed.data[i+q]*blend);
    }
+   im.data[i+3]=Math.round(original.data[i+3]*(1-a*t)+finalClosed.data[i+3]*a*t);
   }
  }
- ctx.putImageData(im,0,0);cleanEyeBacking(ctx,w,h);frames.push(c.toDataURL('image/png'));
+ ctx.putImageData(im,0,0);frames.push(c.toDataURL('image/png'));
 }
 return frames}
 
