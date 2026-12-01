@@ -113,7 +113,7 @@ function routeTransition(url,prepare,sidebar=false){
   const skyExit=!sidebar&&fromModule==='reward'&&sourceUrl.searchParams.get('from')==='mission'&&toModule==='mission'&&target.searchParams.get('view')==='reward-3';
   cancelRoute();
   const seq=routeSeq;routeBusy=true;
-  if(!sidebar&&matchMedia('(prefers-reduced-motion: reduce)').matches){if(prepare)prepare();phone.src=url;routeBusy=false;return;}
+  if(!sidebar&&!skyEnter&&!skyExit&&matchMedia('(prefers-reduced-motion: reduce)').matches){if(prepare)prepare();phone.src=url;routeBusy=false;return;}
   const begin=()=>{
     if(seq!==routeSeq)return;
     const old=phone, next=document.createElement('iframe');
@@ -231,7 +231,12 @@ function wireRoute(win){
 window.linkxTransitionNavigate=function(url,source,replace=false){
   if(splashOverlay||routeBusy||routeBypass)return false;
   try{if(!modulePath(url)||modulePath(url)===modulePath(source.location.href)||new URL(url,location.href).origin!==location.origin)return false;
-    if(source!==phone.contentWindow)return false;routeTransition(url);return true;
+    if(source!==phone.contentWindow){
+      const dest=new URL(url,location.href);
+      const nestedReward=source.parent===phone.contentWindow&&modulePath(source.location.href)==='mission'&&modulePath(dest.href)==='reward'&&dest.searchParams.get('from')==='mission';
+      if(!nestedReward)return false;
+    }
+    routeTransition(url);return true;
   }catch{return false}
 };
 function choose(item){
