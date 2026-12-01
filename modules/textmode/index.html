@@ -200,7 +200,7 @@ body{background:var(--bg);color:var(--fg);font:13px system-ui,"Apple SD Gothic N
 #msg:disabled{color:#352897;-webkit-text-fill-color:#352897;opacity:1;background:transparent;cursor:default}
 /* 항목6: 입력창 확장 (Figma '한 줄 이상' 2094:15578 · '두 줄 이상' 2094:15587 / 긴급대화 is-expanded 방식) */
 #inputbar{top:calc(741px - var(--cx,0px));height:calc(56px + var(--cx,0px));transition:top .12s var(--ease),height .12s var(--ease)}
-#chat{height:calc(729px - var(--cx,0px));transition:height .12s var(--ease)}
+#chat{height:calc(729px - var(--cx,0px));transition:height .12s var(--ease);overflow-anchor:none;scroll-behavior:auto}
 #msg{display:block;resize:none;overflow:hidden;height:23px;top:16.5px;font:500 15px/23px 'IBM Plex Sans KR',sans-serif}
 #msg:placeholder-shown{top:19px;height:18px;font-size:12px;line-height:18px}
 #inputbar.ex #msg{left:17px;top:14px;width:315px}
@@ -552,11 +552,19 @@ function flashKey(label){
   var ks=kbd.querySelectorAll('.k');
   for(var i=0;i<ks.length;i++)if(ks[i].textContent===label){(function(k){k.style.backgroundColor='rgba(190,190,205,.30)';setTimeout(function(){k.style.backgroundColor=''},70)})(ks[i]);break}
 }
+// Pin the last message to the moving bottom edge on every layout frame.
+var lastComposerHeight=0,composerSyncUntil=0,composerSyncFrame=0;
+function syncComposerChat(){if(!logOpen&&performance.now()<=composerSyncUntil)chat.scrollTop=Math.max(0,chat.scrollHeight-chat.clientHeight)}
+function syncComposerFallback(){syncComposerChat();if(performance.now()<composerSyncUntil)composerSyncFrame=requestAnimationFrame(syncComposerFallback)}
+var composerResizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(syncComposerChat):null;
+if(composerResizeObserver)composerResizeObserver.observe(chat);
+chat.addEventListener('transitionend',function(e){if(e.propertyName==='height'&&!logOpen)chat.scrollTop=chat.scrollHeight});
 function fitComposer(){ /* 긴급대화 is-expanded 방식: 한 줄을 넘으면 입력창이 위로 늘어나고 마이크·전송 버튼은 아래로 */
   var ib=document.getElementById('inputbar');ib.classList.remove('ex','l1','l2','l3');msg.style.height='';
   var lines=0,h=msg.value?msg.scrollHeight:23;
   if(msg.value&&h>24){ib.classList.add('ex');msg.style.height='23px';h=Math.min(69,msg.scrollHeight);lines=Math.max(1,Math.round(h/23));msg.style.height=(lines*23)+'px';ib.classList.add('l'+lines)}
-  var cx=[0,31.32,49.92,72.92][lines];document.getElementById('lower').style.setProperty('--cx',cx+'px');
+  var cx=[0,31.32,49.92,72.92][lines];
+  if(cx!==lastComposerHeight){lastComposerHeight=cx;composerSyncUntil=performance.now()+240;document.getElementById('lower').style.setProperty('--cx',cx+'px');syncComposerChat();if(!composerResizeObserver){cancelAnimationFrame(composerSyncFrame);composerSyncFrame=requestAnimationFrame(syncComposerFallback)}}
   if(msg.value&&lines>=3)msg.scrollTop=msg.scrollHeight;chat.scrollTop=chat.scrollHeight}
 function cancelTyping(){tT.forEach(clearTimeout);tT=[];if(typingOn){typingOn=false;msg.value='';fitComposer();phone.classList.remove('kb')}}
 function startTyping(){
