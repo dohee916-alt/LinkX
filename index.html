@@ -106,7 +106,7 @@ function cancelRoute(){
   phone.style.pointerEvents='';phone.style.opacity='';phone.style.zIndex='';
 }
 function routeTransition(url,prepare,sidebar=false){
-  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-bookmark-measured-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-no-home-20261201');url=target.href;}if(modulePath(target.href)==='emergency'){target.searchParams.set('v','shared-exit-modal-20261201');url=target.href;}if(modulePath(target.href)==='roleplay'){target.searchParams.set('v','roleplay-supplied-20261201');url=target.href;}
+  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-bookmark-measured-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-no-home-20261201');url=target.href;}if(modulePath(target.href)==='emergency'){target.searchParams.set('v','shared-exit-modal-20261201');url=target.href;}if(modulePath(target.href)==='roleplay'){target.searchParams.set('v','roleplay-text-reconnect-20261201');url=target.href;}
   const sourceUrl=new URL(phone.contentWindow.location.href,location.href);
   const fromModule=modulePath(sourceUrl.href),toModule=modulePath(target.href);
   const skyEnter=!sidebar&&fromModule==='mission'&&toModule==='reward'&&target.searchParams.get('from')==='mission';
@@ -280,7 +280,7 @@ function choose(item){
   selected=item;title.textContent=g+' / '+n;highlight(g,k);note.textContent='';
   const special=[R,M,F].includes(p)&&!guidedText&&!guidedCertify;
   const url=p?([R,M,F].includes(p)?p:p+k):'';
-  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-home-halo-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-bookmark-measured-20261201':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-supplied-20261201':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-no-home-20261201':'v=shared-exit-modal-20261201'):url;
+  const liveUrl=guidedCertify?F+'?entry=certify&v=text-certify-reconnect-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=text-roleplay-reconnect-20261201&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-home-halo-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-bookmark-measured-20261201':p===F?url+'?v=text-roleplay-reconnect-20261201':p===R?url+'?v=roleplay-text-reconnect-20261201':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-no-home-20261201':'v=shared-exit-modal-20261201'):url;
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
