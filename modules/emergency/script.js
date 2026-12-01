@@ -100,7 +100,7 @@ function updateActor(now){
  // Rotate about the centre of the original arrival asset so the approved final anchor is unchanged.
  end.hidden=!entryVisible;
  end.style.opacity=".95";
- end.style.transform=`matrix(-0.93687487,0.34966484,0.34966484,0.93687487,${tx+dx},${ty+dy}) translate(107.695px,100.685px) rotate(${tilt}deg) scale(${sx},${sy}) translate(-107.695px,-100.685px)`;
+ end.style.transform=`matrix(-0.93687487,0.34966484,0.34966484,0.93687487,${tx+dx},${ty+dy}) translate(107.695px,100.685px) rotate(${tilt}deg) scale(${-sx},${sy}) translate(-107.695px,-100.685px)`;
 }
 function updateChatLayout(){
  const inset=parseFloat(getComputedStyle(root).getPropertyValue("--keyboard-offset"))||0;
