@@ -234,6 +234,15 @@ function wireHomeSpeech(win){
 }
 function wireRoute(win){
   wireHomeSpeech(win);
+  try{
+    const d=win.document;
+    if(modulePath(win.location.href)==='textmode'&&d.head&&!d.getElementById('lx-sticker-glow-clearance')){
+      const style=d.createElement('style');style.id='lx-sticker-glow-clearance';
+      style.textContent='#chat:has(.pr-face.on){height:calc(753px - var(--cx,0px))!important} #chat:has(.pr-face.on) #inner{padding-bottom:24px}';
+      d.head.append(style);
+    }
+  }catch(e){console.warn('Practice sticker glow clearance:',e)}
+
   // Certification: enforce the exact emergency keyboard even when an older iframe is cached.
   try{
     if(modulePath(win.location.href)==='textmode'&&new URL(win.location.href).searchParams.get('entry')==='certify'){
