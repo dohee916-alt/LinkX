@@ -146,7 +146,7 @@ for(const old of previousRows)if(!nextRows.includes(old))old.remove();for(let i=
 newRow=-1;updateSendState();$("send").setAttribute("aria-label",pending?"생성 중지":"전송");$("send").replaceChildren();if(pending){const stop=document.createElement("img");stop.src="../../assets/emergency/label-stop.svg";stop.alt="";$("send").append(stop)}else{const a=document.createElement("img");a.src="../../assets/emergency/send.svg";a.alt="";$("send").append(a)}
 updateChatLayout();requestAnimationFrame(()=>{if(bottom&&atBottom)chat.scrollTo({top:chat.scrollHeight,behavior:reduceMotion.matches||!actorInitialized||isPreview?"instant":"smooth"});else chat.scrollTop=previousTop;syncChatMask();positionCharacter();preserve()});preserve()}
 function version(index,delta){if(state.phase!=="chat"||state.timedOut||researchRetry||pending)return;const m=state.messages[index];if(!m?.versions||m.final)return;m.version=Math.max(0,Math.min(m.versions.length-1,m.version+delta));m.text=m.versions[m.version];render()}
-function regenerate(index){if(state.phase!=="chat"||state.timedOut||pending||researchRetry)return;const m=state.messages[index];if(!m?.versions||m.final)return;const opts=(m.options||alternatives).slice(0,3);if(opts.length<2)return;const current=opts.indexOf(m.text);const next=opts[(Math.max(0,current)+1)%opts.length];researchRetry=true;pauseDemoTyping();clearTimeout(finalTimer);render();setTimeout(()=>{if(!researchRetry||state.phase!=="chat"||state.timedOut||state.messages[index]!==m)return;researchRetry=false;m.versions=opts.slice();m.version=opts.indexOf(next);m.text=next;newRow=index;render();if(autoDemo){if(state.turn>=exampleUser.length)finalTimer=setTimeout(showFinalLoading,reading(next));else scheduleDemo(demoCheckpoint?650:reading(next));}},900)}
+function regenerate(index){if(state.phase!=="chat"||state.timedOut||pending||researchRetry)return;const m=state.messages[index];if(!m?.versions||m.final)return;const opts=(m.options||alternatives).slice(0,3);if(opts.length<2)return;const current=opts.indexOf(m.text);const next=opts[(Math.max(0,current)+1)%opts.length];researchRetry=true;pauseDemoTyping();demoKeyboardVisible=false;input.blur();keyboardLayout();clearTimeout(finalTimer);render();setTimeout(()=>{if(!researchRetry||state.phase!=="chat"||state.timedOut||state.messages[index]!==m)return;researchRetry=false;m.versions=opts.slice();m.version=opts.indexOf(next);m.text=next;newRow=index;render();if(autoDemo){if(state.turn>=exampleUser.length)finalTimer=setTimeout(showFinalLoading,reading(next));else scheduleDemo(demoCheckpoint?650:reading(next));}},900)}
 
 const autoDemo=!isPreview;
  // Exhibition input is display-only; scripted typing, focus and send remain available.
@@ -374,10 +374,10 @@ function keyboardLayout(){
  const keyboardHeight=focused?Math.max(0,baselineHeight-height):0;
  root.style.setProperty("--layout-height",baselineHeight+"px");
  keyboardOpen=keyboardHeight>100;
- previewKeyboard=$("confirm").hidden&&(autoDemo?demoKeyboardVisible:focused&&!nativeTouch&&!keyboardOpen);
+ previewKeyboard=!researchRetry&&$("confirm").hidden&&(autoDemo?demoKeyboardVisible:focused&&!nativeTouch&&!keyboardOpen);
  root.classList.toggle("is-desktop-keyboard",previewKeyboard);
  $("preview-keyboard").hidden=!previewKeyboard;
- root.style.setProperty("--keyboard-offset",$("confirm").hidden&&keyboardOpen?Math.min(420,keyboardHeight/scale)+"px":"0px");
+ root.style.setProperty("--keyboard-offset",!researchRetry&&$("confirm").hidden&&keyboardOpen?Math.min(420,keyboardHeight/scale)+"px":"0px");
  resizeComposer();
 }
 input.addEventListener("input",resizeComposer);
