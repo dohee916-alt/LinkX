@@ -146,6 +146,20 @@ function version(index,delta){if(state.timedOut)return;const m=state.messages[in
 function regenerate(index){if(state.timedOut)return;const m=state.messages[index];if(!m.versions)return;const opts=m.options||alternatives;const next=opts[m.versions.length%opts.length];if(m.versions.length<opts.length)m.versions.push(next);m.version=(m.version+1)%m.versions.length;m.text=m.versions[m.version];render()}
 
 const autoDemo=!isPreview;
+ // Exhibition input is display-only; scripted typing, focus and send remain available.
+ const inputSurfaces=[$("composer"),$("preview-keyboard")];
+ for(const surface of inputSurfaces){
+   surface.style.pointerEvents="none";
+   surface.style.userSelect="none";
+   for(const control of surface.querySelectorAll("button,textarea,input"))control.tabIndex=-1;
+ }
+ for(const type of ["pointerdown","pointerup","click","dblclick","contextmenu","touchstart","touchend","keydown","keyup","beforeinput","paste","cut","drop","dragstart","submit"]){
+   root.addEventListener(type,e=>{
+     if(!e.isTrusted||!inputSurfaces.some(surface=>surface.contains(e.target)))return;
+     e.preventDefault();e.stopImmediatePropagation();
+   },{capture:true,passive:false});
+ }
+
 if(autoDemo)state.manual=false;
 let demoTimer=null,demoFrame=null,typing=false,demoCancelled=false,autoFocus=false;
 const direct=()=>!autoDemo;
