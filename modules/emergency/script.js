@@ -101,13 +101,13 @@ function updateActor(now){
   actorPosition={...goal};
   actor.hidden=false;
   if(!chatPopped){chatPopped=true;popEmergencyActor(actor)}
-  actor.style.opacity=".95";
+  actor.style.opacity="1";
   actor.style.transform=`translate3d(${goal.x-47.705}px,${goal.y-92.15}px,0) rotate(${goal.angle}deg) scale(${-(goal.sx||1)},${goal.sy||1})`;
  }else actor.hidden=true;
  // Rotate around the eye landmark so the filled-eye asset matches the A1 pose.
  end.hidden=!entryVisible;
  if(entryVisible&&!arrivalPopped&&Math.abs(dx)<12){arrivalPopped=true;popEmergencyActor(end)}
- end.style.opacity=".95";
+ end.style.opacity="1";
  end.style.transform=`translate3d(${tx+dx}px,${ty+dy}px,0) rotate(${36+tilt}deg) scale(${sx},${sy}) translate(-59.22px,-48.3px)`;
 }
 function updateChatLayout(){
