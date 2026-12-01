@@ -60,7 +60,7 @@ function launchSplash(){
   overlay.id='splashOverlay';overlay.title='스플래시';overlay.style.transform=phone.style.transform;
   splashOverlay=overlay;phone.style.pointerEvents='none';
   let ended=false,ready=false,fading=false;
-  const homeUrl='modules/main/index.html?stage=first&v=home-embedded-ibm-timing-20261201';
+  const homeUrl='modules/main/index.html?stage=first&v=home-figma-unified-20261201';
   function finish(){
     if(run!==splashRun||!ended||!ready||fading)return;
     fading=true;
@@ -106,7 +106,7 @@ function cancelRoute(){
   phone.style.pointerEvents='';phone.style.opacity='';phone.style.zIndex='';
 }
 function routeTransition(url,prepare,sidebar=false){
-  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-embedded-ibm-timing-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-slide-20261201');url=target.href;}
+  const target=new URL(url,location.href);if(modulePath(target.href)==='main'){target.searchParams.set('v','home-figma-unified-20261201');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','saved-slide-20261201');url=target.href;}
   const sourceUrl=new URL(phone.contentWindow.location.href,location.href);
   const fromModule=modulePath(sourceUrl.href),toModule=modulePath(target.href);
   const skyEnter=!sidebar&&fromModule==='mission'&&toModule==='reward'&&target.searchParams.get('from')==='mission';
@@ -195,7 +195,7 @@ function wireHomeSpeech(win){
     const faces=Array.from(document.styleSheets).flatMap(sheet=>{try{return Array.from(sheet.cssRules)}catch{return []}}).filter(rule=>rule.type===5&&rule.style.getPropertyValue('font-family').includes('IBM Plex Sans KR'));
     const face=faces.find(rule=>rule.style.getPropertyValue('font-weight')==='400');
     if(!face)throw Error('Embedded IBM Plex Sans KR Regular not found');
-    const style=d.createElement('style');style.textContent=face.cssText;d.head.append(style);
+    const style=d.createElement('style');style.textContent=face.cssText+"\n#phone #copyA,#phone #copyB{left:44.700px!important;top:554.700px!important} #phone #topA,#phone #topB,#phone #practice,#phone #glowPractice{left:44.700px!important;top:664.700px!important} #phone #bottomA,#phone #bottomB,#phone #emergency,#phone #glowEmergency{left:44.700px!important;top:730.565px!important} #phone[data-stage=\"first\"] #blinkySpeechLive{left:238.35px!important;top:164px!important} #phone[data-stage=\"second\"] #blinkySpeechLive{left:238.35px!important;top:172px!important}";d.head.append(style);
     win.__lxHomeSpeechAdjusted=true;
     const speech=old.cloneNode(false);old.id='blinkySpeechLegacy';old.style.setProperty('display','none','important');
     speech.id='blinkySpeechLive';speech.textContent='';
@@ -204,7 +204,7 @@ function wireHomeSpeech(win){
     let timer=0,version=0;
     async function play(){
       const token=++version;win.clearTimeout(timer);speech.textContent='';
-      const phrase=p.dataset.stage==='second'?'넌 할 수 있어!':'미션 확인한 후에\n바로 연습해보자!';
+      const phrase=p.dataset.stage==='second'?'넌 할 수 있어!':'프로토타입용으로\n연출된 화면이야!';
       const letters=Array.from(phrase);let i=0;
       const reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
       function type(){
@@ -280,7 +280,7 @@ function choose(item){
   selected=item;title.textContent=g+' / '+n;highlight(g,k);note.textContent='';
   const special=[R,M,F].includes(p)&&!guidedText&&!guidedCertify;
   const url=p?([R,M,F].includes(p)?p:p+k):'';
-  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-align-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-embedded-ibm-timing-20261201':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-revised-20261124-02':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-slide-20261201':'v=ready-center11'):url;
+  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-align-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-figma-unified-20261201':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-revised-20261124-02':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-slide-20261201':'v=ready-center11'):url;
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
