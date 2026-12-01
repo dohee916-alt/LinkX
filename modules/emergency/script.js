@@ -33,7 +33,7 @@ function popEmergencyActor(el){
  layer.animate([{transform:'scale(1,1)'},{transform:'scale(1.008)',offset:.3},{transform:'scale(.996)',offset:.65},{transform:'scale(1,1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 
-const ACTOR_EXIT_MS=1350,ACTOR_ENTER_AT=1350,ACTOR_SETTLE_MS=2880;
+const ACTOR_EXIT_MS=1550,ACTOR_ENTER_AT=1550,ACTOR_SETTLE_MS=3080;
 const actorClamp=t=>Math.max(0,Math.min(1,t));
 const actorEase=t=>{t=actorClamp(t);return t*t*(3-2*t)};
 const actorMix=(a,b,t)=>a+(b-a)*t;
@@ -67,10 +67,15 @@ function updateActor(now){
   const from=actorTransit?.from||first||{x:97.07,y:by-180,angle:-52.2039};
   if(t<ACTOR_EXIT_MS&&actorTransit?.visible){
    const p=actorEase(t/ACTOR_EXIT_MS);
-   // Continue the resting bob into a gently accelerating, downward-curving drift offscreen.
-   const u=actorClamp(t/ACTOR_EXIT_MS), drift=u*u*(2-u);
-   const bob=4.5*Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u);
-   goal={x:actorMix(from.x,-160,drift),y:from.y+25*drift+bob,angle:from.angle-9*Math.sin(Math.PI*u)+5*drift,sx:1,sy:1};
+   // Drift in a visibly curved, buoyant path: dip first, then bank left and float beyond the edge.
+   // Keep every point at or below the starting height (screen Y increases downward).
+   const u=actorClamp(t/ACTOR_EXIT_MS);
+   const x=actorBezier(from.x,from.x+6,from.x-42,-172,p);
+   const dip=actorBezier(0,112,115,55,p);
+   const bob=10*Math.sin(4*Math.PI*u)*Math.sin(Math.PI*u);
+   const y=from.y+Math.max(0,dip+bob);
+   const bank=from.angle+16*Math.sin(Math.PI*u)-8*Math.sin(2*Math.PI*u);
+   goal={x,y,angle:bank,sx:1,sy:1};
   }else goal=null;
   if(t>=ACTOR_ENTER_AT){
    entryVisible=true;
@@ -99,6 +104,10 @@ function updateActor(now){
    }
   }
  }
+ // When the first bubble scrolls out, clip the mascot at the chat boundary rather than letting it rise over the visible messages.
+ const chatTop=(chat.getBoundingClientRect().top-rootRect.top)/scale;
+ const clipOld=!!goal&&(actorAttached||chat.scrollTop>1);
+ $("actor-viewport").style.clipPath=clipOld&&!entryVisible?`inset(${Math.max(0,chatTop)}px 0 0 0)`:"";
  if(goal&&!actorAttached&&bubble&&bubble.bottom<chat.getBoundingClientRect().top+24*scale)goal=null;
  if(goal){
   actorPosition={...goal};
