@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../shared/tokens.css">
   <link rel="stylesheet" href="./style.css?v=reward-map-20261201m">
-</head>
+<style>.header .back-button{left:16.64px;top:14.32px;width:24.96px;height:24.96px;padding:0;display:block}.header .back-button img{position:absolute;left:4.16px;top:0;width:21px;height:25px}</style></head>
 <body>
 <div id="stage" class="reward-stage">
   <main id="device" class="reward-device" aria-label="나의 밤하늘 리워드 지도">
@@ -29,9 +29,7 @@
         </svg>
       </div>
       <header class="header">
-        <button id="back" type="button" class="back-button" aria-label="이전 화면으로 돌아가기">
-          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg>
-        </button>
+        <button id="back" type="button" class="back-button" aria-label="이전 화면으로 돌아가기"><img src="../../assets/emergency/back.svg" alt="" style="display:block;width:21px;height:25px"></button>
         <h1>나의 밤하늘</h1>
       </header>
 
@@ -74,7 +72,7 @@
 
     <!-- M08–M11 · 획득 리워드 상세 페이지 (Figma 2193:22033…) -->
     <section id="detail-page" class="lx-page" role="dialog" aria-modal="true" aria-labelledby="dp-heading" hidden>
-      <header class="header"><button type="button" id="close-page" class="back-button" aria-label="나의 밤하늘로 돌아가기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></button><h2 id="dp-heading">리워드 상세</h2></header>
+      <header class="header"><button type="button" id="close-page" class="back-button" aria-label="나의 밤하늘로 돌아가기"><img src="../../assets/emergency/back.svg" alt="" style="display:block;width:21px;height:25px"></button><h2 id="dp-heading">리워드 상세</h2></header>
       <div class="lx-page-body">
         <div class="lx-identity lx-identity--page">
           <img id="dp-art" class="lx-art" src="./art/reward-01.png" alt="">
@@ -91,7 +89,7 @@
 
     <!-- M12 · 미션 돌아보기 (Figma 2193:22109) -->
     <section id="history-view" class="lx-page" role="dialog" aria-modal="true" aria-labelledby="history-title" hidden>
-      <header class="header"><button type="button" id="close-history" class="back-button" aria-label="리워드 상세로 돌아가기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 4-8 8 8 8"/></svg></button><h2 id="history-title">미션 돌아보기</h2></header>
+      <header class="header"><button type="button" id="close-history" class="back-button" aria-label="리워드 상세로 돌아가기"><img src="../../assets/emergency/back.svg" alt="" style="display:block;width:21px;height:25px"></button><h2 id="history-title">미션 돌아보기</h2></header>
       <div class="lx-recap">
         <p class="lx-pill lx-pill--recap"><span id="history-number">REWARD 05</span></p>
         <h3 id="record-title" class="lx-title28">먼저 건넨 한마디</h3>
