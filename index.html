@@ -252,8 +252,8 @@ function wireRoute(win){
         style.textContent='#kbd{height:263.12px!important;padding:0!important;background:#212126 url("../../assets/emergency/keyboard.svg?v=ios-r3-89e2148") center bottom/390px 263.12px no-repeat!important} #kbd .r{display:flex!important;opacity:0!important} #kbd>.svg,#kbd>svg{visibility:hidden!important} #kbd .k{color:transparent!important;box-shadow:none!important;background-color:transparent}';
         doc.head.appendChild(style);
         if(!kb.querySelector('svg')){
-          const positions=[...Array.from({length:10},(_,i)=>[5.2+i*38.48,3.12,33.28,45.76]),...Array.from({length:9},(_,i)=>[23.92+i*38.48,57.2,33.28,45.76]),[4.16,111.28,47.84,45.76],...Array.from({length:7},(_,i)=>[56.16+i*39.52,111.28,35.36,45.76]),[334.88,111.28,49.92,45.76],[5.2,166.4,49.92,46.8],[111.28,166.4,188.24,46.8],[305.76,166.4,79.04,46.8]];
-          const keys=Array.from(kb.querySelectorAll('.k'));if(keys.length===positions.length){keys.forEach((key,i)=>{const [x,y,w,h]=positions[i];Object.assign(key.style,{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',maxWidth:'none',margin:'0',borderRadius:'5px'});kb.appendChild(key)});kb.querySelectorAll('.r').forEach(row=>row.remove());}
+          const positions=[...Array.from({length:10},(_,i)=>[5.2+i*38.48,5.12,33.28,42]),...Array.from({length:9},(_,i)=>[23.92+i*38.48,59.2,33.28,42]),[4.16,113.28,47.84,42],...Array.from({length:7},(_,i)=>[56.16+i*39.52,113.28,35.36,42]),[334.88,113.28,49.92,42],[3,166.4,43,42],[100,166.4,190,42],[296,166.4,91,42]];
+          const keys=Array.from(kb.querySelectorAll('.k'));const aligned=keys.length===positions.length+1?[...positions.slice(0,-2),[51,166.4,43,42],...positions.slice(-2)]:positions;if(keys.length===aligned.length){keys.forEach((key,i)=>{const [x,y,w,h]=aligned[i];Object.assign(key.style,{position:'absolute',left:x+'px',top:y+'px',width:w+'px',height:h+'px',maxWidth:'none',margin:'0',borderRadius:'5px'});kb.appendChild(key)});kb.querySelectorAll('.r').forEach(row=>row.remove());}
         }
       }
     }
@@ -317,12 +317,13 @@ function choose(item){
   const url=p?([R,M,F].includes(p)?p:p+k):'';
   let liveUrl=guidedCertify?F+'?entry=certify&v=text-certify-chat-sync-20261201g&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=text-chat-sync-20261201g&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=reward-map-20261201c':p===M?url+'?v=reward-original-center-20261201k':p==='modules/main/index.html'?p+'?stage='+(g==='긴급대화'?'second':'first')+'&v=home-constellation-link-20261201j':p===F?url+'?v=text-chat-sync-20261201g':p===R?url+'?v=roleplay-bookmark-init-20261201':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=saved-no-hairline-medium-20261201':'v=confirm-original-colors-20261201'):url;
   if(p===S){const savedUrl=new URL(liveUrl,location.href);const homeReturn=new URL('modules/main/index.html',location.href);homeReturn.searchParams.set('stage','first');homeReturn.searchParams.set('v','home-constellation-link-20261201j');savedUrl.searchParams.set('returnTo',homeReturn.href);liveUrl=savedUrl.href;}
+  if(p===E||p===S||p===F){const fresh=new URL(liveUrl,location.href);fresh.searchParams.set("build","qa-20261202");liveUrl=fresh.href;}
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
   if(special&&loaded===p&&modulePath(api().location.href)===p.split('/')[1]&&((p===R&&api().LinkXRoleplay)||(p===M&&api().LinkXMissionReward)||(p===F&&api().LinkXFeedback))){apply(item);return}
   const previous=loaded;
-  const load=()=>{pending=special?item:null;loaded=p;phone.removeAttribute('srcdoc');phone.src=liveUrl.includes("modules/emergency/")?liveUrl+(liveUrl.includes("?")?"&":"?")+"build=ios-r3-89e2148":liveUrl};
+  const load=()=>{pending=special?item:null;loaded=p;phone.removeAttribute('srcdoc');phone.src=liveUrl};
   if(previous&&!wasSplash)routeTransition(liveUrl,()=>{pending=special?item:null;loaded=p},true);else load();
 }
 function onPhoneLoad(){
