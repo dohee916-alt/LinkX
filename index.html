@@ -173,6 +173,8 @@ function choose(item){
   }
   const[g,p,k,n]=item;
   const guidedText=p===F&&(k==='start'||k==='5');
+  const guidedCertify=p===F&&k==='21';
+  if(guidedCertify)sessionStorage.setItem('linkx:guidedFlow','emergency');
   if(guidedText){
     sessionStorage.setItem('linkx:guidedFlow','practice');
     sessionStorage.setItem('linkx:homeStage','first');
@@ -180,9 +182,9 @@ function choose(item){
     sessionStorage.setItem('linkx:practiceTitle','짧게 먼저 말 걸어보기');
   }
   selected=item;title.textContent=g+' / '+n;highlight(g,k);note.textContent='';
-  const special=[R,M,F].includes(p)&&!guidedText;
+  const special=[R,M,F].includes(p)&&!guidedText&&!guidedCertify;
   const url=p?([R,M,F].includes(p)?p:p+k):'';
-  const liveUrl=guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-14f6320':p===M?url+'?v=reward-align-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-figma-20261130-v4':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-revised-20261124-02':(p===E||p===S)?url+(url.includes('?')?'&':'?')+'v=ready-center11':url;
+  const liveUrl=guidedCertify?F+'?entry=certify&v=certify-sidebar-20261201&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=original-sidebar-04&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-14f6320':p===M?url+'?v=reward-align-20261201':p==='modules/main/index.html'?p+'?stage=first&v=home-figma-20261130-v4':p===F?url+'?v=feedback-guided-07':p===R?url+'?v=roleplay-revised-20261124-02':(p===E||p===S)?url+(url.includes('?')?'&':'?')+'v=ready-center11':url;
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
