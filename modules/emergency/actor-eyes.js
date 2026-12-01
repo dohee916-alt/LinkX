@@ -112,7 +112,22 @@ async function init(){
  const total=frames.at(-1).at;
  const endingDisplay=canvas(open.width,open.height),endingCtx=endingDisplay.getContext('2d');
  endingDisplay.className='actor-eye-animation';endingDisplay.setAttribute('aria-hidden','true');endingDisplay.style.cssText=display.style.cssText;
- function paint(p){ctx.putImageData(p,0,0);endingCtx.putImageData(p,0,0)}
+ // Remove the dark translucent matte baked into the arrival PNG, retaining its bright rim.
+ const endingFrames=new WeakMap();
+ function arrivalWithoutDarkMatte(p){
+  if(endingFrames.has(p))return endingFrames.get(p);
+  const out=copy(p),d=out.data;
+  for(let i=0;i<d.length;i+=4){
+   const a=d[i+3]/255;
+   if(a===0||a>=.86)continue;
+   const l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+   const dark=1-ease(clamp((l-110)/75));
+   const fringe=1-ease(clamp((a-.40)/.46));
+   d[i+3]=Math.round(d[i+3]*(1-dark*fringe));
+  }
+  endingFrames.set(p,out);return out;
+ }
+ function paint(p){ctx.putImageData(p,0,0);endingCtx.putImageData(arrivalWithoutDarkMatte(p),0,0)}
  function visible(){return !actor.hidden||(endingActor&&!endingActor.hidden)}
  paint(open);actor.querySelector('.lx-actor-squish').append(display);original.style.display='none';
  if(endingActor&&endingOriginal){endingActor.querySelector('.lx-actor-squish').append(endingDisplay);endingOriginal.style.display='none';}
