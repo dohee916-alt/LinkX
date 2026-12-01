@@ -1195,7 +1195,7 @@ function rewardHeroFrame(index,duration=0){
 function showReward(step){
  ++loadGeneration;loadRequest=null;
  clearJobs();resetOverlays();state.step=step;state.phase='star';activate('reward');lockButtons(false);
- $('rewardKicker').textContent='REWARD/05';$('rewardName').textContent=COMMON_REWARD.name;$('rewardExplanation').textContent=COMMON_REWARD.description;$('decorateAppliedTitle').textContent=COMMON_REWARD.name;
+ $('rewardKicker').textContent='REWARD 05';$('rewardName').textContent=COMMON_REWARD.name;$('rewardExplanation').textContent=COMMON_REWARD.description;$('decorateAppliedTitle').textContent=COMMON_REWARD.name;
  $('rewardSymbol').className='';rewardHeroFrame(0,0);$('rewardHint').style.opacity='1';
  $('rewardHint').textContent='별을 눌러 보상을 확인하세요';
  ['rewardDesc','rewardName','rewardActions','nextMission'].forEach(id=>$(id).classList.remove('visible'));
