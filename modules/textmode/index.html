@@ -408,7 +408,7 @@ var lsecEl=null;setInterval(function(){if(!lsecEl)lsecEl=msgs.load.querySelector
 var exitT=null,chipsFolded=false,chipAnim=null;
 var backGlow=document.getElementById('backglow'),backChev=document.querySelector('#phone .abs[style*="left:16px;top:56px"]');
 function setExitGlow(on){backGlow.classList.toggle('on',on);if(backChev)backChev.classList.toggle('exitpulse',on)}
-function armExit(){clearTimeout(exitT);setExitGlow(false);exitT=setTimeout(function(){if(STEPS[step].rb)setExitGlow(true)},10000)} /* 피드백 후 자동으로 나가지 않음. 약 10초 뒤 나가기 버튼 강조 (20초·강조 방식은 AI 보강) */
+function armExit(){clearTimeout(exitT);setExitGlow(false);exitT=setTimeout(function(){if(STEPS[step].rb)setExitGlow(true)},2000)} /* '이제 직접 하러 가 보자!' 채팅 표시 2초 후 뒤로가기 강조; 자동 이동 없음 */
 var loadT0=0,restoreLoad=false,logOpen=false,rptShown=false,goShown=false,bookmarked=false;
 var scrEl=document.getElementById('scr'),scrT=null;
 var scrCur=null;
