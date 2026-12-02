@@ -2,14 +2,16 @@
 // Drag to move, pinch (touch) / ctrl+wheel (trackpad) to zoom, +/- buttons kept.
 import {getStore} from "../../shared/store.js";
 import {navigate, registerRoute} from "../../shared/navigation.js";
-import {REWARDS, unlockedIds, sortedRewards, recordFor} from "./data.js?v=reward-map-20261201n";
+import {REWARDS, unlockedIds, sortedRewards, recordFor} from "./data.js?v=reward-map-20261202a";
 
 const $=id=>document.getElementById(id);
-const W=390, H=844, CW=1000, CH=1500;
+const W=390, H=844;
+// 별자리 영역 둘레에 빈 하늘을 두어, 진입 시 획득한 별자리를 화면 가운데 두고 상하좌우로 탐색할 수 있게 한다.
+const OFF={x:300,y:420}, CW=1000+OFF.x*2, CH=1500+OFF.y*2;
 // Breathing room around the sky so constellations never stick under the header (HINA feedback):
 // the map may be pulled past its edges by these amounts (screen px).
 const PAD={top:150,bottom:70,side:40};
-const MIN_S=(H-PAD.top-PAD.bottom)/CH, MAX_S=2.2, STEP=1.4;
+const MIN_S=0.42, MAX_S=2.2, STEP=1.4;
 const art=id=>"./art/reward-"+String(id).padStart(2,"0")+".png";
 const extra=n=>"./art/extra-"+n+".png";
 // Other locked icons on the map: name = team asset name in Figma (캐릭터 일러스트, 리워드 › REWARD);
@@ -50,7 +52,7 @@ function render(){
     if(!groupOwned){wrap.style.opacity=g.dim;if(g.blur)wrap.style.filter="blur("+g.blur+"px)";}
     // line behind the icons — joins every node with no gap
     const svg=svgEl("svg",{class:"lines",viewBox:"0 0 "+CW+" "+CH,width:CW,height:CH,"aria-hidden":"true"});
-    const pts=g.pts.map((p,i)=>g.tail&&g.tail[g.items[i]]?g.tail[g.items[i]]:p);
+    const pts=g.pts.map((p,i)=>g.tail&&g.tail[g.items[i]]?g.tail[g.items[i]]:p).map(([x,y])=>[x+OFF.x,y+OFF.y]);
     const d="M "+pts.map(p=>p.join(" ")).join(" L ");
     if(groupOwned){
       const defs=svgEl("defs",{});const lg=svgEl("linearGradient",{id:"core-"+g.key,x1:"0",y1:"0",x2:"1",y2:"0"});
@@ -61,7 +63,7 @@ function render(){
     }else svg.append(svgEl("path",{d,fill:"none",stroke:"#E0D7FC","stroke-opacity":".9","stroke-width":"1.4","stroke-linecap":"round","stroke-linejoin":"round"}));
     wrap.append(svg);
     g.items.forEach((item,i)=>{
-      const [x,y]=g.pts[i];
+      const x=g.pts[i][0]+OFF.x,y=g.pts[i][1]+OFF.y;
       const isReward=typeof item==="number";
       const size=isReward&&item===latest&&groupOwned?(g.lead||g.size):g.size;
       if(isReward&&item===latest&&groupOwned){
@@ -120,6 +122,9 @@ function begin(){
   if(pts.length===1)gesture.start={mode:"pan",x:pts[0][0],y:pts[0][1],tx:view.tx,ty:view.ty};
   else if(pts.length>=2){const [a,b]=pts;gesture.start={mode:"pinch",dist:Math.hypot(a[0]-b[0],a[1]-b[1])||1,mid:[(a[0]+b[0])/2,(a[1]+b[1])/2],s:view.s,tx:view.tx,ty:view.ty};}
 }
+// 마우스 드래그가 텍스트 선택 → 브라우저 기본 드래그로 바뀌어 두 번째 드래그부터 끊기는 문제 방지
+$("map").addEventListener("dragstart",e=>e.preventDefault());
+$("map").addEventListener("selectstart",e=>e.preventDefault());
 $("map").addEventListener("pointerdown",e=>{
   if(e.button!==0&&e.pointerType==="mouse")return;
   gesture.pointers.set(e.pointerId,local(e));
@@ -242,6 +247,10 @@ render();
 const q=new URLSearchParams(location.search);
 const focus=Number(q.get("focus"));
 const g0=GROUPS.find(g=>g.items.includes(focus));
-if(g0){const [x,y]=g0.pts[g0.items.indexOf(focus)];centerOn(x,y,1);}else{view.ty=40;apply();}
+const EP=GROUPS[0].pts,EX=EP.map(p=>p[0]),EY=EP.map(p=>p[1]);
+const EC={x:(Math.min(...EX)+Math.max(...EX))/2+OFF.x,y:(Math.min(...EY)+Math.max(...EY))/2+OFF.y};
+// 헤더(106) 아래 ~ 홈 인디케이터(34) 위 영역의 가운데
+if(g0){const [x,y]=g0.pts[g0.items.indexOf(focus)];centerOn(x+OFF.x,y+OFF.y,1);}
+else{view.s=1;view.tx=W/2-EC.x;view.ty=(106+H-34)/2-EC.y;apply();}
 const requested=Number(q.get("reward"));if(REWARDS[requested])openReward(requested);
 window.LinkXReward={open:id=>openReward(Number(id)),zoomIn:()=>$("zoom-in").click(),zoomOut:()=>$("zoom-out").click(),view:()=>({...view}),current:()=>({active:state.active,unlocked:[...unlocked]}),refresh};
