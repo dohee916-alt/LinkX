@@ -195,6 +195,12 @@ html,body,#lx-wrap,#phone{background-image:linear-gradient(180deg,#352897 16.227
 #practice{top:664.701px}#emergency{top:730.563px}
 #bookmark{left:342.76px;top:61px;width:40px;height:40px}
 #bookmark::after{left:6.5px;top:6.2px}
+/* Match emergency navigation's exact star artwork and coordinates on both homes. */
+#brand{clip-path:inset(0 60px 0 0)}
+#bookmark{left:341.12px;top:60.32px;width:28px;height:28px;background:url("../../assets/emergency/star.svg?v=starlight1") center/28px 28px no-repeat}
+#bookmark::after{display:none}
+#bookmark:active,#bookmark.pressed{transform:scale(.97);opacity:.65}
+
 /* Shared pulse: same halo only, never re-paint the button or label. */
 #mascotSecond{z-index:6;opacity:1;mask:none!important;-webkit-mask:none!important}
 #glowPractice,#glowEmergency{left:44.699px;width:302px;height:55.866px;border-radius:999px;z-index:14;box-shadow:0 0 26.2px 3px rgba(248,243,230,1);pointer-events:none;background:transparent}
