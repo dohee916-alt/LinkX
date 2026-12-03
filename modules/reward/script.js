@@ -231,7 +231,7 @@ function closeHistory(){$("history-view").hidden=true;$("modal-overlay").inert=f
 $("show-history").addEventListener("click",openHistory);$("close-history").addEventListener("click",closeHistory);$("return-to-detail").addEventListener("click",closeHistory);
 $("current-mission").addEventListener("click",()=>navigate("home"));
 $("home").addEventListener("click",()=>navigate("home"));
-$("back").addEventListener("click",()=>{if(new URLSearchParams(location.search).get("from")==="mission"){registerRoute("reward-receipt","modules/mission/index.html");navigate("reward-receipt",{view:"reward-3"});}else navigate("home");});
+$("back").addEventListener("click",()=>{if(new URLSearchParams(location.search).get("from")==="mission"){registerRoute("reward-receipt","modules/mission/index.html");navigate("reward-receipt",{view:"reward-3"});}else if(new URLSearchParams(location.search).get("from")==="home")navigate("home",{stage:"first"});else navigate("home");});
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){if(!$("history-view").hidden)closeHistory();else if(!$("modal-overlay").hidden)closeReward();else if(!$("detail-page").hidden)closePage();}
   if(e.key!=="Tab")return;
