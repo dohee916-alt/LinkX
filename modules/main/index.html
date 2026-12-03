@@ -291,6 +291,11 @@ html,body,#lx-wrap,#phone{background-image:linear-gradient(180deg,#352897 16.227
      emergency:{item:['긴급대화','modules/emergency/index.html','','긴급대화'],fallback:'../emergency/index.html'}
    };
    const target=destinations[kind];if(!target)return;
+   if(kind==='sky'){
+     const url=new URL('../reward/index.html?sort=newest&from=home',window.location.href);
+     try{if(window.parent!==window&&typeof window.parent.linkxTransitionNavigate==='function'&&window.parent.linkxTransitionNavigate(url.href,window,false))return}catch(e){}
+     window.location.assign(url.href);return;
+   }
    // Enter the prepared feedback state directly; the outer navigator's F.go(5)
    // would otherwise overwrite entry=practice and restart scenario selection.
    if(kind==='text' && sessionStorage.getItem('linkx:guidedFlow')==='practice'){
