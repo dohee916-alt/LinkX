@@ -20,10 +20,11 @@ function row(item){const el=document.createElement("article");el.className="save
 b.onclick=()=>openDetail(item,b);return el}
 let detailTrigger=null;
 const detail=$("conversation-detail"),detailScroll=$("detail-scroll");
+const savedDetailTitles=["SNS 교환 제안하기","질문과 내 이야기의 균형","취미를 시작한 계기 묻기","침묵을 편안하게 받아들이기","좋은 인상을 남기는 마무리","짧은 답변에 대처하기","구체적인 칭찬 건네기","장소와 상황으로 말 걸기","상대가 바쁠 때 마무리하기","당황한 상대의 반응 살피기","눈 맞추고 미소 짓기"];
 function openDetail(item,trigger){
  detailTrigger=trigger;detail.dataset.type=item.type;
  const isEmergency=item.type==="emergency";
- $("detail-title").textContent=isEmergency?item.date+" 긴급대화":(item.demo?item.preview:item.missionTitle||item.missionName||item.preview||"저장한 대화");
+ $("detail-title").textContent=isEmergency?item.date+" 긴급대화":(item.demo?savedDetailTitles[Number(item.id.split("-").at(-1))]||"저장한 대화":item.summaryTitle||(item.missionTitle||item.missionName||item.preview||"저장한 대화").replace(/^미션\s*\d+\s*[·:–-]?\s*/,""));
  const messages=(item.messages||[]).filter(m=>m.text);
  const body=item.demo?(item.detailBody||item.summary||item.title):isEmergency?(item.summary||(item.demo?item.preview:messages.filter(m=>m.role==="user").map(m=>m.text).join(" / ")||item.title)+(item.demo?"":messages.filter(m=>m.role==="ai").length?"\n\n"+messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n"):"")):(item.demo?item.title:item.text||messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n")||item.title);
  $("detail-copy").textContent=body;
