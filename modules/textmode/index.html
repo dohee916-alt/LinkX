@@ -123,7 +123,7 @@ body{background:var(--bg);color:var(--fg);font:13px system-ui,"Apple SD Gothic N
 #side h3{font-size:11px;color:#8a8a99;margin:10px 0 2px;padding:0 6px;font-weight:600;letter-spacing:.02em}
 /* header */
 #fade{left:0;top:0;width:390px;height:184px;background:linear-gradient(to bottom,#9180c3 0%,#9a8aca 65.865%,rgba(154,138,202,0) 100%);pointer-events:none}
-#title{left:195.5px;top:55px;transform:translateX(-50%);color:#e0d7fc;font-weight:600;font-size:17px;line-height:1.4;letter-spacing:-.34px;white-space:nowrap}
+#title{left:195px;top:59.36px;transform:translateX(-50%);color:#e0d7fc;font-weight:600;font-size:16.96px;line-height:1.4;letter-spacing:-.339px;white-space:nowrap}
 #cglow{left:-31.5px;top:48.5px;width:170px;height:170px;pointer-events:none;opacity:0;transition:opacity .5s cubic-bezier(0,0,.58,1)}
 #cglow.on{opacity:1}
 #cglow i{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
@@ -232,7 +232,7 @@ body{background:var(--bg);color:var(--fg);font:13px system-ui,"Apple SD Gothic N
 .pr-face .stk .sp{animation:spk 1.3s ease-in-out infinite}
 @keyframes spk{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 /* 항목1: 나가기(뒤로가기) 버튼 강조 */
-#backglow{left:6px;top:46px;width:44px;height:44px;border-radius:50%;pointer-events:none;z-index:59;opacity:0;background:radial-gradient(circle,rgba(252,247,232,.55) 0%,rgba(248,243,230,.2) 55%,rgba(248,243,230,0) 72%)}
+#backglow{left:9.3px;top:50.82px;width:44px;height:44px;border-radius:50%;pointer-events:none;z-index:59;opacity:0;background:radial-gradient(circle,rgba(252,247,232,.55) 0%,rgba(248,243,230,.2) 55%,rgba(248,243,230,0) 72%)}
 #backglow.on{opacity:1;animation:bgPulse 1.4s ease-in-out infinite}
 @keyframes bgPulse{0%{box-shadow:0 0 0 0 rgba(248,243,230,.75);transform:scale(.95)}70%{box-shadow:0 0 0 13px rgba(248,243,230,0);transform:scale(1.12)}100%{box-shadow:0 0 0 0 rgba(248,243,230,0);transform:scale(.95)}}
 .exitpulse{animation:chevNudge 1.4s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(252,247,232,.95))}
@@ -257,10 +257,10 @@ body{background:var(--bg);color:var(--fg);font:13px system-ui,"Apple SD Gothic N
   <div id="cglow" class="abs"><i class="core"></i><i class="r2"></i><i class="r1"></i></div>
   <img id="char" class="abs" alt="">
 
-  <div class="abs" style="left:16px;top:56px;width:24px;height:24px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 19L8 12L15 5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#F8F3E6"/></svg></div>
+  <div class="abs" style="left:20.8px;top:60.32px;width:21px;height:25px"><img src="../../assets/emergency/back.svg" alt="" width="21" height="25"></div>
   <div id="backglow" class="abs"></div>
   <div id="title" class="abs">인사부터 시작하기</div>
-  <div class="abs" style="left:345px;top:53px;width:26px;height:26px"><svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M23.7951 11.6644L19.2248 15.6081L20.6172 21.5058C20.694 21.826 20.6742 22.1617 20.5603 22.4706C20.4464 22.7796 20.2435 23.0478 19.9773 23.2415C19.711 23.4351 19.3933 23.5455 19.0643 23.5587C18.7354 23.5719 18.4098 23.4874 18.1289 23.3156L13 20.1591L7.86804 23.3156C7.58715 23.4864 7.26202 23.5702 6.93361 23.5565C6.60519 23.5428 6.28816 23.4322 6.02245 23.2387C5.75674 23.0452 5.55422 22.7774 5.4404 22.469C5.32658 22.1607 5.30654 21.8255 5.38281 21.5058L6.78031 15.6081L2.21 11.6644C1.96147 11.4496 1.78173 11.1663 1.69323 10.85C1.60473 10.5337 1.61138 10.1983 1.71236 9.8857C1.81334 9.57312 2.00416 9.29722 2.26101 9.09245C2.51786 8.88768 2.82934 8.76312 3.15656 8.73432L9.14875 8.25088L11.4603 2.65682C11.5854 2.35194 11.7984 2.09116 12.0721 1.90763C12.3458 1.7241 12.6679 1.6261 12.9975 1.6261C13.327 1.6261 13.6491 1.7241 13.9228 1.90763C14.1965 2.09116 14.4095 2.35194 14.5346 2.65682L16.8452 8.25088L22.8373 8.73432C23.1652 8.76205 23.4776 8.88591 23.7354 9.0904C23.9932 9.29489 24.1849 9.5709 24.2865 9.88386C24.3881 10.1968 24.3951 10.5328 24.3066 10.8497C24.2181 11.1666 24.038 11.4504 23.789 11.6654L23.7951 11.6644Z" fill="#F8F3E6"/></svg></div>
+  <div class="abs" style="left:341.12px;top:60.32px;width:28px;height:28px"><img src="../../assets/emergency/star.svg?v=starlight1" width="28" height="28" alt=""></div>
 
   <div id="home" class="abs"><i></i></div>
 
@@ -677,8 +677,8 @@ addEventListener('keydown',function(e){
   charEl.style.pointerEvents='auto';charEl.style.cursor='pointer';
   charEl.addEventListener('click',function(){if(step===26||step===29)navTo('rp')});
   (function(){function hit(l,t,w,h,lab,fn){var b=el('button','hit');b.type='button';b.setAttribute('aria-label',lab);b.style.cssText='left:'+l+'px;top:'+t+'px;width:'+w+'px;height:'+h+'px';b.addEventListener('click',function(e){e.stopPropagation();fn()});phone.appendChild(b)}
-   hit(6,46,44,44,'뒤로가기',function(){clearTimeout(timer);clearTimeout(exitT);setExitGlow(false);navTo('main')}); /* 좌상단 뒤로가기 → 02 MAIN · 연습 후 · PLAN B (사용자 요청) */
-   hit(336,44,44,44,'북마크 목록',function(){clearTimeout(timer);navTo('saved')}); /* 우상단 북마크 → 저장목록 · 빈 화면 · 01 (사용자 요청) */
+   hit(9.3,50.82,44,44,'뒤로가기',function(){clearTimeout(timer);clearTimeout(exitT);setExitGlow(false);navTo('main')}); /* 좌상단 뒤로가기 → 02 MAIN · 연습 후 · PLAN B (사용자 요청) */
+   hit(333.12,52.32,44,44,'북마크 목록',function(){clearTimeout(timer);navTo('saved')}); /* 우상단 북마크 → 저장목록 · 빈 화면 · 01 (사용자 요청) */
   })();
   msgs.err.querySelector('.rt').addEventListener('click',function(e){e.stopPropagation();if(step>=14&&step<=17)setStep(8,true)}); /* 오류에서 새로고침 → 로딩(사용자 요청) */
   msgs.act.querySelector('.st').addEventListener('click',function(e){e.stopPropagation();}); /* 북마크된 별을 다시 누르면 북마크 취소 → 별 버튼이 사라지고 피드백으로 */
