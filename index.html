@@ -332,7 +332,18 @@ function choose(item){
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
-  if(special&&loaded===p&&modulePath(api().location.href)===p.split('/')[1]&&((p===R&&api().LinkXRoleplay)||(p===M&&api().LinkXMissionReward)||(p===F&&api().LinkXFeedback))){apply(item);return}
+  // Certification and practice share a document but not an entry state.
+  // Never reuse a certification iframe for a regular feedback inspection.
+  const leavingCertification=p===F&&!guidedCertify&&new URL(api().location.href,location.href).searchParams.get('entry')==='certify';
+  if(leavingCertification&&!guidedText){
+    sessionStorage.setItem('linkx:guidedFlow','practice');
+    sessionStorage.setItem('linkx:homeStage','first');
+    const fresh=new URL(liveUrl,location.href);
+    fresh.searchParams.set('restart',String(++guidedStartSeq));
+    liveUrl=fresh.href;
+    document.querySelector('#external').href=liveUrl;
+  }
+  if(special&&!leavingCertification&&loaded===p&&modulePath(api().location.href)===p.split('/')[1]&&((p===R&&api().LinkXRoleplay)||(p===M&&api().LinkXMissionReward)||(p===F&&api().LinkXFeedback))){apply(item);return}
   const previous=loaded;
   const load=()=>{pending=special?item:null;loaded=p;phone.removeAttribute('srcdoc');phone.src=liveUrl};
   if(previous&&!wasSplash)routeTransition(liveUrl,()=>{pending=special?item:null;loaded=p},true);else load();
