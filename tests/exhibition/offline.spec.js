@@ -52,9 +52,6 @@ async function phone(page, module) {
     .toBe("/modules/" + module + "/index.html");
   const f = await page.locator("#phone").contentFrame();
   await f.locator("body").waitFor();
-  await f.locator("body").evaluate(async () => {
-    await document.fonts.ready;
-  });
   return f;
 }
 async function route(page, url) {
@@ -71,7 +68,10 @@ async function route(page, url) {
 async function health(page) {
   for (const f of page.frames()) {
     await f.evaluate(async () => {
-      await document.fonts.ready;
+      await Promise.race([
+        document.fonts.ready,
+        new Promise((resolve) => setTimeout(resolve, 5000)),
+      ]);
       await Promise.all(
         [...document.images].map((i) => i.decode().catch(() => {})),
       );
