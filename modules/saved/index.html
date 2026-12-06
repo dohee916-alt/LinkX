@@ -34,6 +34,8 @@
 /* Final detail polish: no white hairline, medium weight on both list and detail. */
 .saved-frame .saved-row-title,.saved-frame .saved-row-preview,.saved-frame .saved-row-date,.saved-frame h1,.saved-frame .saved-tabs button span,.saved-frame .saved-tools,.saved-frame .saved-menu button{font-weight:500}
 #conversation-detail .detail-card{border:1px solid rgba(248,243,230,.58)!important;box-shadow:inset 0 0 6px rgba(248,243,230,.85)!important;padding:30px 16px 26px;background-clip:border-box}
+/* The dark modal's scaled 1px border creates a bright straight-edge raster seam even with a transparent border. Preserve the box geometry with padding and paint only the inner glow. */
+#conversation-detail[data-type=emergency] .detail-card{border:0!important;padding:31px 17px 27px;box-shadow:inset 0 0 6px rgba(248,243,230,.85)!important}
 #conversation-detail #detail-title,#conversation-detail #detail-copy{font-weight:500}
 #conversation-detail[data-type=emergency] #detail-copy{color:#fff}
 #conversation-detail[data-type=saved] #detail-copy{color:#202426}
