@@ -41,7 +41,7 @@
 /* The dark modal's scaled 1px border creates a bright straight-edge raster seam even with a transparent border. Preserve the box geometry with padding and paint only the inner glow. */
 
 #conversation-detail #detail-title,#conversation-detail #detail-copy{font-weight:500}
-#conversation-detail #detail-copy,#conversation-detail #outcome-copy{box-sizing:border-box;width:100%;max-width:254px;margin-inline:auto;text-align:justify;text-align-last:left;text-justify:inter-character;word-break:normal;line-break:auto;overflow-wrap:normal}
+#conversation-detail #detail-copy,#conversation-detail #outcome-copy{box-sizing:border-box;width:100%;max-width:254px;margin-inline:auto;text-align:justify!important;text-align-last:left!important;text-justify:inter-character;white-space:pre-line;word-break:normal;line-break:strict;overflow-wrap:normal}
 #conversation-detail[data-type=emergency] #detail-copy{color:#202426}
 #conversation-detail[data-type=saved] #detail-copy{color:#202426}
 </style><style>
