@@ -113,10 +113,10 @@ function launchSplash(){
     }catch{}
     ready=true;finish();
   },{once:true});
-  overlay.src='modules/splash/index.html?v=splash-blinky-20261201-new';
+  overlay.src=freshModuleUrl('modules/splash/index.html?v=splash-blinky-20261201-new');
   document.querySelector('#stage').appendChild(overlay);
   pending=null;loaded='modules/splash/index.html';
-  phone.removeAttribute('srcdoc');phone.src=homeUrl;
+  phone.removeAttribute('srcdoc');phone.src=freshModuleUrl(homeUrl);
 }
 let routeSeq=0,routeTimer=0,routeBusy=false,routeBypass=false,routePrevious=null,routeNext=null;
 function cancelRoute(){
@@ -126,8 +126,18 @@ function cancelRoute(){
   phone.classList.remove('lx-route-in','lx-route-show','lx-route-previous');
   phone.style.pointerEvents='';phone.style.opacity='';phone.style.zIndex='';
 }
+/* Pages caches identical URLs. Give each online module navigation a fresh request,
+   while preserving all route parameters and leaving offline builds deterministic. */
+let lxFreshSequence=0;
+function freshModuleUrl(value){
+  const u=new URL(value,location.href);
+  if(location.protocol==='https:'&&location.hostname.endsWith('.github.io')&&u.origin===location.origin&&modulePath(u.href)){
+    u.searchParams.set('_lxFresh',Date.now().toString(36)+'-'+(++lxFreshSequence));
+  }
+  return u.href;
+}
 function routeTransition(url,prepare,sidebar=false){
-  const target=new URL(url,location.href);if(['textmode','reward'].includes(modulePath(target.href))){target.searchParams.set('v','header-align-20261204');url=target.href;}if(modulePath(target.href)==='main'){target.searchParams.set('v','header-align-20261204');url=target.href;}if(modulePath(target.href)==='saved'){target.searchParams.set('v','header-align-20261204');url=target.href;}if(modulePath(target.href)==='emergency'){target.searchParams.set('v','confirm-original-colors-20261201');url=target.href;}if(modulePath(target.href)==='roleplay'){target.searchParams.set('v','header-align-20261204');url=target.href;}
+  const target=new URL(freshModuleUrl(url),location.href);url=target.href;
   const sourceUrl=new URL(phone.contentWindow.location.href,location.href);
   const fromModule=modulePath(sourceUrl.href),toModule=modulePath(target.href);
   const skyEnter=!sidebar&&toModule==='reward'&&((fromModule==='mission'&&target.searchParams.get('from')==='mission')||(fromModule==='main'&&target.searchParams.get('from')==='home'));
@@ -337,6 +347,7 @@ function choose(item){
   let liveUrl=guidedCertify?F+'?entry=certify&v=header-align-20261204&restart='+ ++guidedStartSeq:guidedText?F+'?n=5&v=header-align-20261204&restart='+ ++guidedStartSeq:p==='modules/splash/index.html'?url+'&v=splash-blinky-20261201-new':p==='modules/reward/index.html'?url+'&v=header-align-20261204':p===M?url+'?v=reward-original-center-20261201k':p==='modules/main/index.html'?p+'?stage='+(g==='긴급대화'?'second':'first')+'&v=header-align-20261204':p===F?url+'?v=header-align-20261204':p===R?url+'?v=header-align-20261204':(p===E||p===S)?url+(url.includes('?')?'&':'?')+(p===S?'v=header-align-20261204':'v=confirm-original-colors-20261201'):url;
   if(p===S){const savedUrl=new URL(liveUrl,location.href);const homeReturn=new URL('modules/main/index.html',location.href);homeReturn.searchParams.set('stage','first');homeReturn.searchParams.set('v','header-align-20261204');savedUrl.searchParams.set('returnTo',homeReturn.href);liveUrl=savedUrl.href;}
   if(p===E||p===S||p===F){const fresh=new URL(liveUrl,location.href);fresh.searchParams.set("build","reply-history-20261202b");liveUrl=fresh.href;}
+  if(p)liveUrl=freshModuleUrl(liveUrl);
   document.querySelector('#external').href=liveUrl||'#';
   if(p==='modules/splash/index.html'){launchSplash();return}
   if(!p){loaded='';pending=null;phone.srcdoc='<body style="font:16px system-ui;display:grid;place-items:center;height:95vh">구현 예정</body>';return}
