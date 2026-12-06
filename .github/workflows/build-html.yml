@@ -1,13 +1,11 @@
 name: Validate temporary exhibition build
+# Full offline regression is intentionally manual; UI edits must not launch it.
 on:
-  push:
-    branches: [main, 'codex/exhibition-*']
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: exhibition-${{ github.ref }}
+  group: exhibition-manual
   cancel-in-progress: true
 jobs:
   offline:
