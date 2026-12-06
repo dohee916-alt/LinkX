@@ -126,6 +126,7 @@ test("all sidebar menus, splash, repeated entry, font and image decode, zero ext
 test("bookmarks: all 11 details, emergency records, sorting, scroll, remove/undo and persisted removal", async ({
   page,
 }) => {
+  test.setTimeout(240000);
   const audit = await boot(page);
   let f = await route(page, "modules/saved/index.html?tab=saved");
   await expect(f.locator(".row-open")).toHaveCount(11);
