@@ -16,7 +16,7 @@
 .saved-tools #sort[aria-expanded=true] img{display:block;transform:rotate(180deg)}
 .saved-tools #sort[aria-expanded=true] .up-arrow{display:none}
 .saved-row{border-bottom:1px solid rgba(103,112,131,.45);height:72px;margin-bottom:2px}
-.saved-row.emergency{height:77px;margin-bottom:-3px}
+.saved-row.emergency{height:72px;margin-bottom:2px}
 .saved-row.emergency:last-child{margin-bottom:0}
 .saved-row-preview{width:260px;line-height:18px;height:22px}
 .saved-row.emergency .saved-row-preview{height:20px}
