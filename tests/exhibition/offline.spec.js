@@ -35,7 +35,7 @@ async function boot(page) {
     pathToFileURL(path.join(isolated, "exhibition-preview.html")).href,
   );
   await page.waitForFunction(
-    () => window.__LX && document.querySelector("nav button"),
+    () => window.__LX && document.querySelector("nav [data-path]"),
   );
   await expect(page).toHaveTitle("LinkX · Prototype");
   return { errors, requests };
@@ -110,7 +110,7 @@ test("all sidebar menus, splash, repeated entry, font and image decode, zero ext
     for (const i of round
       ? [8, 7, 6, 5, 4, 3, 2, 1, 0]
       : [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
-      await page.locator("nav button[data-path]").nth(i).tap();
+      await page.locator("nav [data-path]").nth(i).tap();
       await phone(page, expected[i]);
       await page.waitForTimeout(500);
       await health(page);
@@ -261,7 +261,7 @@ test("connected practice flow: home, roleplay pause/resume/bookmark return, feed
 }) => {
   test.setTimeout(180000);
   const audit = await boot(page);
-  await page.locator("nav button[data-path]").first().tap();
+  await page.locator("nav [data-path]").first().tap();
   let f = await phone(page, "main");
   await f.locator("#practice").tap();
   f = await phone(page, "textmode");
@@ -308,7 +308,7 @@ test("emergency automatic conversation, bookmark resume, exit modal, departure, 
 }) => {
   test.setTimeout(240000);
   const audit = await boot(page);
-  await page.locator('nav button[data-group="긴급대화"]').tap();
+  await page.locator('nav [data-path][data-group="긴급대화"]').tap();
   let f = await phone(page, "main");
   await f.locator("#emergency").tap();
   f = await phone(page, "emergency");
