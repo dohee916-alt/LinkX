@@ -21,13 +21,21 @@ b.onclick=()=>openDetail(item,b);return el}
 let detailTrigger=null;
 const detail=$("conversation-detail"),detailScroll=$("detail-scroll");
 const savedDetailTitles=["SNS 교환 제안하기","질문과 내 이야기의 균형","취미를 시작한 계기 묻기","침묵을 편안하게 받아들이기","좋은 인상을 남기는 마무리","짧은 답변에 대처하기","구체적인 칭찬 건네기","장소와 상황으로 말 걸기","상대가 바쁠 때 마무리하기","당황한 상대의 반응 살피기","눈 맞추고 미소 짓기"];
+const attemptOutcomes={
+"emergency-example-0":"막상 칭찬을 건네니 상대가 웃으면서 고맙다고 했어. 짧은 대화였지만 먼저 말을 걸었다는 것만으로도 뿌듯했고, 다음에는 조금 더 편하게 다가갈 수 있을 것 같았어.",
+"emergency-example-1":"상대가 처음에는 짧게 대답했지만 궁금한 점을 하나 더 물어보니 이야기가 이어졌어. 내 경험도 조금 이야기하니까 질문만 할 때보다 훨씬 자연스러웠다고 했어.",
+"emergency-example-2":"상대의 이야기에 공감하면서 내 이야기도 나누니 생각보다 오래 대화할 수 있었어. 잠깐 말이 끊겨도 서두르지 않았고, 혼자 대화를 이끌어야 한다는 부담이 줄었다고 했어."
+};
+function attemptNumber(item){const history=(item.demo?examples.emergency:getStore().savedConversations.filter(x=>x.type==="emergency")).slice().sort((a,b)=>a.updatedAt-b.updatedAt);const index=history.findIndex(x=>x.id===item.id);return index>=0?index+1:1}
 function openDetail(item,trigger){
  detailTrigger=trigger;detail.dataset.type=item.type;
  const isEmergency=item.type==="emergency";
- $("detail-title").textContent=isEmergency?item.date+" 긴급대화":(item.demo?savedDetailTitles[Number(item.id.split("-").at(-1))]||"저장한 대화":item.summaryTitle||(item.missionTitle||item.missionName||item.preview||"저장한 대화").replace(/^미션\s*\d+\s*[·:–-]?\s*/,""));
+ $("detail-title").textContent=isEmergency?`${item.date} · ${attemptNumber(item)}번째 시도`:(item.demo?savedDetailTitles[Number(item.id.split("-").at(-1))]||"저장한 대화":item.summaryTitle||(item.missionTitle||item.missionName||item.preview||"저장한 대화").replace(/^미션\s*\d+\s*[·:–-]?\s*/,""));
  const messages=(item.messages||[]).filter(m=>m.text);
  const body=item.demo?(item.detailBody||item.summary||item.title):isEmergency?(item.summary||(item.demo?item.preview:messages.filter(m=>m.role==="user").map(m=>m.text).join(" / ")||item.title)+(item.demo?"":messages.filter(m=>m.role==="ai").length?"\n\n"+messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n"):"")):(item.demo?item.title:item.text||messages.filter(m=>m.role==="ai").map(m=>m.text).join("\n\n")||item.title);
  $("detail-copy").textContent=body;
+ const outcome=isEmergency?(item.demo?attemptOutcomes[item.id]:item.outcome||item.report||"아직 다녀온 후 이야기가 기록되지 않았어요."):"";
+ $("outcome-copy").textContent=outcome||"";$("detail-outcome").hidden=!isEmergency;$("outcome-scroll").scrollTop=0;
  detail.hidden=false;detailScroll.scrollTop=0;syncScrollEdges(detailScroll);requestAnimationFrame(()=>syncScrollEdges(detailScroll));
  for(const el of frame.querySelectorAll(":scope > header,:scope > .saved-tabs,:scope > .saved-tools,:scope > .saved-scroll,:scope > .saved-track,:scope > #undo-snackbar"))el.inert=true;
  detail.focus({preventScroll:true});
@@ -41,7 +49,7 @@ $("detail-close").onclick=closeDetail;
 detail.addEventListener("click",e=>{if(e.target===detail)closeDetail()});
 detailScroll.addEventListener("scroll",()=>syncScrollEdges(detailScroll),{passive:true});
 new ResizeObserver(()=>syncScrollEdges(detailScroll)).observe(detailScroll);
-document.addEventListener("keydown",e=>{if(detail.hidden)return;if(e.key==="Escape"){e.preventDefault();closeDetail()}else if(e.key==="Tab"){e.preventDefault();const nodes=[$("detail-close"),detailScroll];const i=nodes.indexOf(document.activeElement);nodes[(i+(e.shiftKey?1:1))%2].focus()}});
+document.addEventListener("keydown",e=>{if(detail.hidden)return;if(e.key==="Escape"){e.preventDefault();closeDetail()}else if(e.key==="Tab"){e.preventDefault();const nodes=[$("detail-close"),detailScroll,...($("detail-outcome").hidden?[]:[$("outcome-scroll")])];const i=nodes.indexOf(document.activeElement);nodes[(i+(e.shiftKey?1:1))%2].focus()}});
 function updateThumb(){syncScrollEdges(scroll);const h=scroll.clientHeight,total=scroll.scrollHeight;scroll.dataset.scroll=scroll.scrollTop<=1?"start":scroll.scrollTop>=total-h-1?"end":"middle";const active=total>h+1;$("track").hidden=!active;if(!active)return;const max=total-h;const atEnd=scroll.scrollTop>=max-1;const length=tab==="saved"&&total===738&&atEnd?433:Math.max(40,Math.min(581,502*812/Math.max(812,total)));$("thumb").style.height=length+"px";$("thumb").style.top=(581-length)*scroll.scrollTop/(total-h)+"px"}
 function render(){const all=items();frame.dataset.tab=tab;frame.dataset.sort=sort;frame.dataset.empty=String(!all.length);$("sort").hidden=!all.length;$("emergency-tab").setAttribute("aria-selected",String(tab==="emergency"));$("saved-tab").setAttribute("aria-selected",String(tab==="saved"));$("count").textContent="전체 "+all.length+"개";$("sort-label").textContent=sort==="new"?"최신순":"오래된순";$("sort").setAttribute("aria-expanded",String(opened));$("menu").hidden=!opened;for(const b of $("menu").querySelectorAll("button"))b.setAttribute("aria-checked",String(b.dataset.sort===sort));$("rows").replaceChildren(...all.map(row));$("empty").hidden=all.length!==0;$("empty").dataset.tab=tab;$("empty-icon").src="../../assets/saved/"+(tab==="emergency"?"flame":"emptyStar")+".svg";$("empty-title").textContent=tab==="emergency"?"아직 나눈 긴급대화가 없어요":"아직 저장한 대화가 없어요";$("empty-desc").textContent=tab==="emergency"?"긴급대화를 나누면 이곳에서 다시 볼 수 있어요":"기억하고 싶은 대화를 저장하면 여기에 모여요";requestAnimationFrame(updateThumb)}
 function switchTab(v){if(v!==tab)hideUndo();clearTimeout(sortCloseTimer);$("menu").querySelectorAll(".is-pressed").forEach(b=>b.classList.remove("is-pressed"));tab=v;opened=false;scroll.scrollTop=0;render()}
