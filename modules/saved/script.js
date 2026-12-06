@@ -6,7 +6,7 @@ const demo=q.get("preview")!=="empty";
 const key="linkx:saved-demo-removed";
 let removed=[];try{removed=JSON.parse(sessionStorage.getItem(key)||"[]")}catch{}
 const raw=await fetch("./examples.json?v=detail-distinct-20261201").then(r=>r.json()).catch(()=>({emergency:[],saved:[]}));
-for(const k of ["emergency","saved"])examples[k]=raw[k].map((r,i)=>{const [title,preview,date]=r.fields.map(f=>f.text);return {id:k+"-example-"+i,title,preview,date,updatedAt:r.updatedAt,type:k,demo:true,summary:r.summary,detailBody:k==="emergency"?({"첫 시도 · 칭찬 한마디":"낯선 사람에게 칭찬을 건넸을 때 상대가 어떻게 반응할지 걱정된다고 했지. 함께 연습했던 상황을 떠올리면서, 상대가 바로 반응하지 않아도 칭찬 한마디를 전하고 편하게 마무리하는 방법을 이야기했어.","다음 시도 · 대화 조금 더 이어가기":"상대의 대답이 짧으면 대화를 어떻게 이어갈지 고민하고 있었지. 상대의 말에서 궁금한 점을 찾아 질문하고, 네 경험도 함께 나누는 방법을 이야기했어. 짧은 답변이 꼭 거절을 의미하는 건 아니라는 점도 기억하기로 했어.","이어서 말하기 · 긴 대화 만들기":"대화가 길어질수록 다음에 무슨 말을 해야 할지 걱정된다고 했지. 상대의 이야기에 공감하고 관련 질문을 건네면서 네 경험도 나누기로 했어. 대화를 혼자 이끌기보다 서로의 속도에 맞춰 이야기하는 방법을 함께 살펴봤어."}[title]||r.summary||preview):title}});
+for(const k of ["emergency","saved"])examples[k]=raw[k].map((r,i)=>{const [title,preview,date]=r.fields.map(f=>f.text);return {id:k+"-example-"+i,title,preview,date,updatedAt:r.updatedAt,type:k,demo:true,summary:r.summary,detailBody:k==="emergency"?({"첫 시도 · 칭찬 한마디":"처음 보는 사람에게 칭찬을 건네기가 망설여진다고 했어. 함께 연습했던 상황을 떠올리며 상대의 반응에 부담을 갖지 않고, 가볍게 칭찬을 건네는 방법을 정리했어.","다음 시도 · 대화 조금 더 이어가기":"상대의 대답이 짧을 때 대화를 이어가는 방법을 함께 고민했어. 짧은 답변을 거절로 받아들이기보다 궁금한 점을 하나 더 물어보고, 네 경험도 자연스럽게 나누기로 했어.","이어서 말하기 · 긴 대화 만들기":"대화가 길어질수록 다음에 무슨 말을 해야 할지 고민했어. 상대의 이야기에 공감하며 관련 질문을 건네고, 네 경험도 나누면서 서로의 속도에 맞춰 대화하기로 했어."}[title]||r.summary||preview):title}});
 function items(){const actual=getStore().savedConversations.filter(x=>tab==="emergency"?x.type==="emergency":x.type!=="emergency");const a=(demo?[]:actual).map(x=>({...x,preview:x.preview||x.messages?.find(m=>m.role==="ai")?.text||"",date:new Date(x.updatedAt).toLocaleDateString("ko-KR",{month:"long",day:"numeric"})}));return [...a,...(demo?examples[tab].filter(x=>!removed.includes(x.id)):[])].sort((a,b)=>sort==="new"?b.updatedAt-a.updatedAt:a.updatedAt-b.updatedAt)}
 function remove(item,el){if(el.classList.contains("is-removing"))return;el.classList.add("is-removing");setTimeout(()=>commitRemoval(item),180)}
 let undoItem=null,undoTimer=null;
@@ -22,9 +22,9 @@ let detailTrigger=null;
 const detail=$("conversation-detail"),detailScroll=$("detail-scroll");
 const savedDetailTitles=["SNS 교환 제안하기","질문과 내 이야기의 균형","취미를 시작한 계기 묻기","침묵을 편안하게 받아들이기","좋은 인상을 남기는 마무리","짧은 답변에 대처하기","구체적인 칭찬 건네기","장소와 상황으로 말 걸기","상대가 바쁠 때 마무리하기","당황한 상대의 반응 살피기","눈 맞추고 미소 짓기"];
 const attemptOutcomes={
-"emergency-example-0":"직접 칭찬을 건네 보니 상대가 웃으며 고맙다고 했구나. 짧은 대화였지만 먼저 말을 걸었다는 게 뿌듯했고, 다음에는 조금 더 편하게 다가갈 수 있을 것 같다고 이야기해 줬어.",
-"emergency-example-1":"상대의 대답이 짧았지만 궁금한 점을 하나 더 물어보니 대화가 이어졌다고 했지. 네 경험도 함께 이야기하면서 질문만 던질 때보다 자연스럽게 대화할 수 있었다고 들려줬어.",
-"emergency-example-2":"상대의 이야기에 공감하고 네 경험도 나누면서 생각보다 오래 대화할 수 있었다고 했지. 잠시 대화가 끊겨도 서두르지 않았고, 혼자 대화를 이끌어야 한다는 부담도 한결 줄었다고 이야기해 줬어."
+"emergency-example-0":"먼저 칭찬을 건넸고 상대도 웃으며 감사 인사를 전했어. 짧은 대화였지만 먼저 말을 걸었다는 성취감을 느꼈고, 다음 시도에 대한 부담도 조금 줄었어.",
+"emergency-example-1":"상대의 대답이 짧았지만 후속 질문을 건네며 대화를 이어갈 수 있었어. 네 경험도 함께 나누면서 이전보다 자연스럽게 이야기할 수 있었어.",
+"emergency-example-2":"상대의 이야기에 공감하고 네 경험도 나누면서 예상보다 긴 대화를 이어갔어. 잠시 침묵이 생겨도 서두르지 않았고, 대화를 이끌어야 한다는 부담도 줄었어."
 };
 function attemptNumber(item){const history=(item.demo?examples.emergency:getStore().savedConversations.filter(x=>x.type==="emergency")).slice().sort((a,b)=>a.updatedAt-b.updatedAt);const index=history.findIndex(x=>x.id===item.id);return index>=0?index+1:1}
 function openDetail(item,trigger){
