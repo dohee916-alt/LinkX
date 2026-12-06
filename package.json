@@ -1,0 +1,25 @@
+{
+  "name": "linkx-exhibition",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/reward-data.test.mjs && playwright test",
+    "test:offline": "playwright test"
+  },
+  "devDependencies": {
+    "@babel/generator": "7.28.5",
+    "@babel/parser": "7.28.5",
+    "@babel/traverse": "7.28.5",
+    "@babel/types": "7.28.5",
+    "@playwright/test": "1.57.0",
+    "esbuild": "0.27.0",
+    "image-size": "2.3.0",
+    "parse5": "8.0.0",
+    "pixelmatch": "7.1.0",
+    "pngjs": "7.0.0",
+    "postcss": "8.5.34",
+    "postcss-value-parser": "4.2.0",
+    "prettier": "3.7.4"
+  }
+}

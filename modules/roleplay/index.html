@@ -704,6 +704,10 @@ function leave(kind) {
   }
   addEventListener('resize', fit); fit();
 
+  // Public contract used by the root exhibition navigator.
+  window.LinkXRoleplay = {go, current: () => state,
+    suggest: () => { suggestShown = true; render(); }, modal: openModal};
+
   /* 들어오기: ?resume=1 이면 「롤플레잉 일시중지」·저장목록 뒤로가기 → 떠나기 직전 상태로 이어서, 아니면 시작 화면부터 */
   (function enter() {
     const q = new URLSearchParams(location.search);
